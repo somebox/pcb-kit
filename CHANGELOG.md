@@ -175,6 +175,14 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   schematic. The project template's `.gitignore` gains `.history/`.
 
 ### Changed
+- **`pcbkit release` stamps the version and date into every sheet of a board's schematic, not only the root.** Each
+  page of a schematic prints its own sheet's title block, so after a 3.0 -> 3.0.1 release a multi-sheet board's
+  root page said v3.0.1 and its other pages v3.0 (the siebenuhr controller's four sheets, set to v3.0 by hand, would
+  have been left behind). The sheets are found from the root's sheet symbols, as KiCad finds them, in the board's
+  folder and the folders under it; a sheet without a title block gets one, as the root did. A sheet shared from
+  outside the board's folder is left as it is. Every file is still checked before any is written, and may change
+  only in its stamps, which the source fingerprint masks. On copies of the corpus every page of the sign's three
+  boards, dodeca's control board and the siebenuhr controller prints the new rev. Tests in `tests/test_release.py`.
 - **`pcbkit release` chooses the version from what changed: minor for the netlist or BOM, patch for the layout.**
   It bumped the patch for any change unless given `--minor` or `--major`. It now reads each board's netlist and BOM
   from the .kicad_pcb's S-expressions, so a board KiCad 6 or 7 saved, indented with spaces, reads the same (every

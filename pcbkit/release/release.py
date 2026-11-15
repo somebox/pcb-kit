@@ -21,8 +21,9 @@ For every PCB (or those named, by key, path or folder):
    fingerprint gets a patch, and the output says why. --patch or --minor overrides the choice, --major is only ever
    asked for, --version names the version (it must come after the last). A board without releases adopts the version
    its title block carries ("v1.0" -> 1.0.0).
-4. The new version is stamped into the board and its root schematic (title block, silkscreen texts carrying the old
-   label), refused while KiCad has the folder open; then DRC again: no new errors, no more silkscreen warnings.
+4. The new version is stamped into the board (title block, silkscreen texts carrying the old label) and into the
+   title block of every sheet of its schematic in the board's folder, the root and each sheet under it, refused
+   while KiCad has the folder open; then DRC again: no new errors, no more silkscreen warnings.
 5. <release dir>/v<label>/ (committed, never rewritten): GERBER-<key>-v<label>.zip, the JLC BOM and CPL (of the front,
    the back or both sides, whichever the board's placed parts are on), the checklist for JLC's placement preview,
    PCBWay's BOM and centroid, schematic.pdf and board.pdf made from this version, MANIFEST.txt, and kicad/: a frozen

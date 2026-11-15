@@ -373,6 +373,94 @@ class Sheets(unittest.TestCase):
                          {"leaf.kicad_sch": os.path.join("outside", "leaf.kicad_sch")})
 
 
+def titled(text, rev, date="2026-11-01", one_line=False):
+    """A schematic or board with a title block after its (paper ...), as KiCad writes it or on one line."""
+    block = (f'(title_block (title "demo") (date "{date}") (rev "{rev}"))' if one_line else
+             f'(title_block\n\t\t(title "demo")\n\t\t(date "{date}")\n\t\t(rev "{rev}")\n\t)')
+    return re.sub(r'(\n\t\(paper "A4"\))', lambda m: m.group(1) + "\n\t" + block, text, count=1)
+
+
+STAMP_PCB = ('(kicad_pcb\n\t(version 20250114)\n\t(generator "pcbnew")\n\t(paper "A4")\n'
+             '\t(gr_text "demo v3.0 2026-11-01" (at 10 10 0) (layer "B.SilkS"))\n)\n')
+
+
+class Stamp(unittest.TestCase):
+    """stamp() writes the version into the board and every page of its schematic, each file only in its stamps."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.board = os.path.join(self.tmp.name, "boards", "demo")
+        os.makedirs(os.path.join(self.board, "sheets"))
+        os.makedirs(os.path.join(self.tmp.name, "boards", "shared"))
+        self.pcb = os.path.join(self.board, "demo.kicad_pcb")
+        write(self.pcb, titled(STAMP_PCB, "v3.0"))
+        root = [(uid(11), "power.kicad_sch", "2"),                # beside the root, KiCad's title block
+                (uid(12), "sheets/io.kicad_sch", "3"),            # in a subfolder, no title block yet
+                (uid(13), "power.kicad_sch", "5"),                # the same sheet twice: stamped once
+                (uid(14), "../shared/common.kicad_sch", "6")]     # shared from outside the folder: left alone
+        self.files = {
+            "demo.kicad_sch": titled(schematic(uid(1), root), "v3.0"),
+            "power.kicad_sch": titled(schematic(uid(2), at=f"/{uid(1)}/{uid(11)}"), "v3.0"),
+            os.path.join("sheets", "io.kicad_sch"): schematic(uid(3), [(uid(15), "leaf.kicad_sch", "4")],
+                                                              at=f"/{uid(1)}/{uid(12)}"),
+            os.path.join("sheets", "leaf.kicad_sch"): titled(schematic(uid(4), at=f"/{uid(1)}/{uid(12)}/{uid(15)}"),
+                                                             "v3.0", one_line=True),
+            os.path.join("..", "shared", "common.kicad_sch"): titled(schematic(uid(5), at=f"/{uid(1)}/{uid(14)}"),
+                                                                     "v1.2"),
+        }
+        for rel, text in self.files.items():
+            write(os.path.join(self.board, rel), text)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def block(self, *path):
+        text = read(*path)
+        b = V.title_block(text)
+        return text[b[0]:b[1]] if b else ""
+
+    def test_every_sheet_gets_the_new_rev_and_date(self):
+        before = V.source_fingerprint(self.pcb)
+        changed = V.stamp(self.pcb, "v3.0", "v3.0.1", "2026-11-15")
+        sheets = ["demo.kicad_sch", "power.kicad_sch", os.path.join("sheets", "io.kicad_sch"),
+                  os.path.join("sheets", "leaf.kicad_sch")]
+        self.assertEqual(sorted(os.path.relpath(p, self.board) for p in changed), sorted(["demo.kicad_pcb"] + sheets))
+        for rel in ["demo.kicad_pcb"] + sheets:
+            self.assertEqual(V.title_rev(read(self.board, rel)), "v3.0.1", rel)
+            self.assertIn('(date "2026-11-15")', self.block(self.board, rel), rel)
+        self.assertIn('(gr_text "demo v3.0.1 2026-11-15"', read(self.pcb))
+        # each file changed only in its stamps; the sheet that had no title block has one, as KiCad writes it
+        for rel, text in self.files.items():
+            if not rel.startswith(".."):
+                self.assertEqual(V.mask(read(self.board, rel)), V.mask(text), rel)
+        self.assertIn('\t(paper "A4")\n\t(title_block\n\t\t(date "2026-11-15")\n\t\t(rev "v3.0.1")\n\t)\n',
+                      read(self.board, "sheets", "io.kicad_sch"))
+        self.assertIn('(title_block (title "demo") (date "2026-11-15") (rev "v3.0.1"))',
+                      read(self.board, "sheets", "leaf.kicad_sch"))
+        # the shared sheet is other boards' too, and the stamps don't count as a change
+        self.assertEqual(read(self.board, "..", "shared", "common.kicad_sch"),
+                         self.files[os.path.join("..", "shared", "common.kicad_sch")])
+        self.assertEqual(V.source_fingerprint(self.pcb), before)
+        # stamped again with the same version, nothing changes
+        self.assertEqual(V.stamp(self.pcb, "v3.0.1", "v3.0.1", "2026-11-15"), [])
+
+    def test_a_sheet_that_cant_be_stamped_stops_every_file(self):
+        """A sub-sheet with two rev fields: nothing is written, the board and the root included."""
+        power = os.path.join(self.board, "power.kicad_sch")
+        write(power, read(power).replace('\t\t(rev "v3.0")\n', '\t\t(rev "v3.0")\n\t\t(rev "v3.0")\n'))
+        with self.assertRaises(SystemExit) as e:
+            V.stamp(self.pcb, "v3.0", "v3.0.1", "2026-11-15")
+        self.assertIn("power.kicad_sch: 2 rev fields in the title block; nothing written", str(e.exception))
+        for rel in ("demo.kicad_pcb", "demo.kicad_sch"):
+            self.assertEqual(V.title_rev(read(self.board, rel)), "v3.0", rel)
+
+    def test_a_board_without_a_schematic(self):
+        for rel in self.files:
+            os.remove(os.path.join(self.board, rel))
+        self.assertEqual(V.sheet_files(self.pcb), [])
+        self.assertEqual(V.stamp(self.pcb, "v3.0", "v3.0.1", "2026-11-15"), [self.pcb])
+
+
 SCH_ROOT = """(kicad_sch (version 20250114) (generator "eeschema") (generator_version "10.0")
 \t(uuid "1d2b7c0e-0000-4000-8000-000000000001")
 \t(paper "A4")
@@ -669,6 +757,14 @@ class Release(unittest.TestCase):
                   for v in ("v1.0", "v1.1")]
         self.assertEqual([b.FindFootprintByReference("R1").GetValue() for b in boards], ["10k", "4.7k"])
         self.assertEqual([b.GetTitleBlock().GetRevision() for b in boards], ["v1.0", "v1.1"])
+        # every page of the schematic says v1.1 and the release date, the sheet that had no title block too, and so
+        # does the copy in the release folder
+        for d in (os.path.join(root, "boards", "demo"), os.path.join(root, "releases", "demo", "v1.1", "kicad")):
+            for rel in ("demo.kicad_sch", os.path.join("sheets", "power.kicad_sch")):
+                text = read(d, rel)
+                self.assertEqual(V.title_rev(text), "v1.1", rel)
+                self.assertIn(f'(date "{new["date"]}")', text, rel)
+        self.assertEqual(V.title_rev(read(root, "releases", "demo", "v1.0", "kicad", "sheets", "power.kicad_sch")), "")
 
     def test_a_moved_track_bumps_the_patch(self):
         root = self.project("track")

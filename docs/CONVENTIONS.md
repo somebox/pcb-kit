@@ -45,8 +45,10 @@ and 3-D models still hold. The project's AGENTS.md says it does this, since the 
 ## Versions, releases and orders
 
 - A board's version is `major.minor.patch`, written "1.0.0" in the data and v1.0 (then v1.0.1) on the board. Only
-  `pcbkit release` changes it, stamped into the title block of the board and its root schematic and into every
-  silkscreen text that carried the old label. What changed since the last release says which part goes up:
+  `pcbkit release` changes it, stamped into the title block of the board and of every sheet of its schematic (the
+  root and each sheet under it in the board's folder; a sheet shared from outside the folder is left as it is) and
+  into every silkscreen text that carried the old label. What changed since the last release says which part goes
+  up:
   - **minor** when the circuit changed: the netlist or the BOM. A part added or removed, a part's footprint, value,
     LCSC or MPN field, DNP or exclude-from-BOM flag (a value alone counts), a pin on another net. Release reads them
     from the board, board-only footprints left out, and keeps their fingerprint in releases.toml (`circuit`). A net

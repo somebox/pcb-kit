@@ -2,8 +2,10 @@
 change fingerprints that ignore the version and date stamps, and stamping a new version into the KiCad files.
 
 Where a version is written on a board:
-- the title block's rev (and its date) in the .kicad_pcb and in the root .kicad_sch, whether KiCad wrote the block
-  one field a line or a generator wrote it on one line; a file without one gets one after its (paper ...);
+- the title block's rev (and its date) in the .kicad_pcb, in the root .kicad_sch and in every sheet under it in the
+  board's folder (each page of the schematic prints its own), whether KiCad wrote the block one field a line or a
+  generator wrote it on one line; a file without one gets one after its (paper ...). A sheet from outside the
+  board's folder, shared with other boards, is left as it is;
 - any silkscreen text (gr_text) that carries the old label as a word, e.g. "v1.0" on a front tag or
   "<name> v1.0 2026-10-19" on the back; a date in such a text becomes the release date.
 Each stamp must change exactly what it means to: the masked text before and after must be identical.
@@ -29,6 +31,7 @@ import re
 import zipfile
 
 from .. import sexp, tomlw
+from . import freeze
 
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 REV = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?")
@@ -520,12 +523,29 @@ def _stamp_title_block(text, new_label, date, path):
     return text[:s] + block + text[e:]
 
 
+def sheet_files(pcb):
+    """The board's root schematic and every sheet file under it, each once, the root first: the sheets found as
+    KiCad finds them (freeze.sheets), those in the board's folder or a folder under it. A sheet from outside the
+    board's folder (one shared with other boards) is left out, and so is a sheet file that isn't found. Empty when
+    the board has no root schematic."""
+    root = os.path.splitext(pcb)[0] + ".kicad_sch"
+    if not os.path.exists(root):
+        return []
+    base = os.path.dirname(os.path.abspath(root))
+    out = []
+    for p in freeze.sheets(root)[0]:
+        rel = os.path.relpath(p, base)
+        if rel != os.pardir and not rel.startswith(os.pardir + os.sep):
+            out.append(p)
+    return out
+
+
 def stamp(pcb, old_label, new_label, date):
-    """Write new_label (and the date) into the board and its root schematic. Both files are checked before either is
-    written: each may change only in its stamps. Returns the files changed."""
-    root_sch = os.path.splitext(pcb)[0] + ".kicad_sch"
+    """Write new_label (and the date) into the board and into every sheet of its schematic (sheet_files), since each
+    page of the schematic prints its own title block. Every file is checked before any is written: each may change
+    only in its stamps. Returns the files changed."""
     edits = []
-    for path in [pcb] + ([root_sch] if os.path.exists(root_sch) else []):
+    for path in [pcb] + sheet_files(pcb):
         before = open(path, encoding="utf-8").read()
         after = _stamp_title_block(before, new_label, date, path)
         if path == pcb and old_label:

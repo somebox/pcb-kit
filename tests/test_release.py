@@ -208,6 +208,28 @@ class Labels(unittest.TestCase):
         self.assertIn('(date "11.2026") (rev "v1.1")', n)
         self.assertIn('"DEMO v1.1 2026-11-15"', n)
 
+    def test_texts_that_stamping_cant_reach_are_named(self):
+        """The old label left on the board once stamped: in a footprint's text or a text box, or not as a word. Not
+        where a text says the new version that begins with it (v1.0 in v1.0.1), nor when the label stays."""
+        board = """(kicad_pcb (version 20250114)
+	(gr_text "DEMO v1.0 2026-10-01" (at 1 1) (layer "F.SilkS"))
+	(gr_text "Demo\\nv1.0" (at 1 2) (layer "F.SilkS"))
+	(gr_text "rev_v1.0" (at 1 3) (layer "F.SilkS"))
+	(gr_text "Board V1.0." (at 1 4) (layer "B.SilkS"))
+	(gr_text "drawn v1.0" (at 1 5) (layer "Cmts.User"))
+	(gr_text_box "v1.0" (start 0 0) (end 5 5) (layer "F.SilkS"))
+	(footprint "demo:Logo" (layer "F.Cu") (at 0 0)
+		(property "Reference" "G1" (at 0 0) (layer "F.SilkS") (hide yes))
+		(fp_text user "v1.0" (at 0 0) (layer "F.SilkS")))
+)
+"""
+        self.assertEqual(V.unstamped(board, "v1.0", "v1.1"),
+                         ["F.SilkS text 'rev_v1.0'", "B.SilkS text 'Board V1.0.'", "F.SilkS text 'v1.0'",
+                          "F.SilkS text 'v1.0'"])          # the text box, then the footprint's; Cmts.User isn't drawn
+        self.assertEqual(V.unstamped(board, "v1.0", "v1.0.1"), V.unstamped(board, "v1.0", "v1.1"))
+        self.assertEqual(V.unstamped(board, "v1.0", "v1.0"), [])
+        self.assertEqual(V.unstamped(board, "", "v1.0"), [])
+
     def test_date_format(self):
         self.assertEqual(V.date_text(datetime.date(2026, 11, 5), "%m.%Y"), "11.2026")
         self.assertEqual(V.date_text("2026-11-05"), "2026-11-05")
@@ -290,6 +312,22 @@ class Stamp(unittest.TestCase):
         self.assertEqual(V.mask(power), V.mask(before["power.kicad_sch"]))
         # stamped again with the same version and date, nothing changes
         self.assertEqual(V.stamp(self.pcb, "v1.1", "v1.1", "11.2026", "2026-11-15"), [])
+
+    def test_a_label_on_any_line_of_a_text(self):
+        """The file writes a text's line break as \\n, whose n is a letter: a label after it is still a word, stamped
+        with the ISO date beside it, as is one at the start of a text. v1.0.1 and xv1.0 are other words there too."""
+        texts = {"Demo Controller\\nv1.0 2026-10-01": "Demo Controller\\nv1.1 2026-11-15",
+                 "v1.0\\n2026-10-01": "v1.1\\n2026-11-15",
+                 "Demo\\nv1.0.1 2026-10-01": None, "Demo\\nxv1.0 2026-10-01": None}
+        lines = "".join(f'\t(gr_text "{t}" (at 2 {i}) (layer "B.SilkS"))\n' for i, t in enumerate(texts))
+        write(self.pcb, read(self.pcb).replace("\t(footprint ", lines + "\t(footprint ", 1))
+        before = read(self.pcb)
+        self.assertIn("'Demo Controller / v1.0 2026-10-01'", V.label_problems(before, "v1.0")[1])
+        V.stamp(self.pcb, "v1.0", "v1.1", "11.2026", "2026-11-15")
+        pcb = read(self.pcb)
+        for old, new in texts.items():
+            self.assertIn(f'(gr_text "{new or old}"', pcb)
+        self.assertEqual(V.mask(pcb), V.mask(before))                       # the fingerprints don't see the stamp
 
     def test_previews_are_of_every_sheet_shown(self):
         """The previews' source lists the sheets beside the board as before, then the other sheets under the root
@@ -1129,6 +1167,28 @@ class Release(unittest.TestCase):
         self.assertNotEqual(silk_gerber(z[0]), silk_gerber(z[1]))
         self.assertEqual([x for x in V._zip_files(z[0]) if "Silkscreen" not in x[0]],
                          [x for x in V._zip_files(z[1]) if "Silkscreen" not in x[0]])
+
+    def test_a_label_typed_on_a_texts_second_line(self):
+        """A version and date typed on the second line of a text (the siebenuhr controller's first release,
+        2026-11-16) were left as they were while the title blocks took the new ones. Both are stamped now; a text
+        stamping can't reach is a warning, and v1.0.1 is another version."""
+        root = self.project("second-line")
+        texts = [silk_text("demo\nv1.0 2026-11-01", y=4), silk_text("rev_v1.0", y=8), silk_text("demo\nv1.0.1", y=12)]
+        edit(root, lambda b, pcbnew: [t(b, pcbnew) for t in texts])
+        edit(root, value("R1", "4.7k"))
+        board = os.path.join(root, "boards", "demo", "demo.kicad_pcb")
+        self.assertIn('(gr_text "demo\\nv1.0 2026-11-01"', read(board))      # KiCad writes the line break as \n
+        warned = "warning: 1 text still says v1.0, not stamped (F.SilkS text 'rev_v1.0'): write ${REVISION}"
+        self.assertIn(warned, release(root, "--dry-run"))
+        with mock.patch.object(V, "today", return_value=datetime.date(2026, 11, 16)):
+            out = release(root)
+        self.assertIn("released v1.1 (1.1.0)", out)
+        self.assertIn(warned, out)
+        text = read(board)
+        self.assertIn('(gr_text "demo\\nv1.1 2026-11-16"', text)
+        self.assertIn('(gr_text "rev_v1.0"', text)
+        self.assertIn('(gr_text "demo\\nv1.0.1"', text)
+        self.assertEqual(V.title_rev(text), "v1.1")
 
     def test_what_would_print_wrong_is_not_released(self):
         root = self.project("vv")

@@ -10,7 +10,9 @@ Where a version is written on a board:
 - silkscreen that says ${REVISION} and ${ISSUE_DATE}: KiCad fills them from the title block when it plots, so the
   board text is never rewritten (the practice in docs/CONVENTIONS.md);
 - any silkscreen text (gr_text) that carries the old label typed in as a word, e.g. "v1.0" on a front tag or
-  "<name> v1.0 2026-10-19" on the back; an ISO date in such a text becomes the release date.
+  "<name> v1.0 2026-10-19" on the back, on any line of it ("<name>\nv1.0 2026-10-19"); an ISO date in such a text
+  becomes the release date. unstamped() names the texts that say the old label where stamping can't reach it (a
+  footprint's text, a text box, "rev_v1.0").
 Each stamp must change exactly what it means to: the masked text before and after must be identical.
 label_problems() finds what would print wrong: v${REVISION} (the rev is the label, v included) and ${CURRENT_DATE}
 (the day of the plot, so no two runs make the same Gerbers).
@@ -42,7 +44,10 @@ from .. import sexp, tomlw
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 REV = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?")
 PLAIN_REV = re.compile(r"v?\d+(?:\.\d+){0,2}")   # a rev that is only a version ("v1.4", "1.3.1"), not "0.1-draft"
-LABEL_IN_TEXT = r"(?<![\w.])v\d+(?:\.\d+){1,2}(?![\w.])"
+# a version typed into a text as a word: after a space, a mark, the text's start or a line break (\n as the file
+# writes it, whose n is a letter); not in xv1.0 or 1.v1.0, nor v1.0 in v1.0.1 or v1.0a
+WORD_BEFORE, WORD_AFTER = r"(?:(?<![\w.])|(?<=\\n))", r"(?![\w.])"
+LABEL_IN_TEXT = WORD_BEFORE + r"v\d+(?:\.\d+){1,2}" + WORD_AFTER
 DATE = r"\d{4}-\d{2}-\d{2}"
 ISO_DATE = "%Y-%m-%d"
 TEXT = re.compile(r'(\(gr_text ")((?:[^"\\]|\\.)*)(")')
@@ -157,6 +162,11 @@ def version_source(pcb):
         return title_rev(fh.read()), sch, "schematic's title block"
 
 
+def _word(label):
+    """A pattern for label typed into a text as a word, as LABEL_IN_TEXT finds a version."""
+    return WORD_BEFORE + re.escape(label) + WORD_AFTER
+
+
 def _label_texts(text, label, date):
     """Every silkscreen text that carries a version: its labels and dates replaced (None: masked)."""
     def gr(m):
@@ -213,7 +223,7 @@ def label_problems(text, rev=""):
     fingerprint changes every day. typed are the texts that carry a version as written (the old label, or the
     title block's rev as a word), which ${REVISION} and ${ISSUE_DATE} would keep in step with the title block."""
     errors, typed = [], []
-    word = rf"(?<![\w.]){re.escape(rev)}(?![\w.])" if rev.strip() else None
+    word = _word(rev) if rev.strip() else None
     for s, layer in plotted_texts(text):
         if re.search(r"(?i)v\$\{REVISION\}", s):
             errors.append(f"{layer} text {_quote(s)} would print vv: the title block's rev is the label, v "
@@ -914,6 +924,31 @@ def sheets_to_stamp(pcb):
                   and not os.path.relpath(os.path.realpath(p), folder).startswith("..") and title_block(_read(p)))
 
 
+def stamp_texts(text, old_label, new_label, text_date):
+    """The board's texts (gr_text) that have old_label typed in as a word with new_label, and an ISO date in them
+    text_date."""
+    word = _word(old_label)
+
+    def gr(m):
+        s = m.group(2)
+        if re.search(word, s):
+            s = re.sub(DATE, text_date, re.sub(word, lambda _: new_label, s))
+        return m.group(1) + s + m.group(3)
+    return TEXT.sub(gr, text)
+
+
+def unstamped(text, old_label, new_label):
+    """The texts the Gerbers draw that would still say old_label once stamped with new_label, which stamping can't
+    reach: a footprint's text, a text box, or a label that isn't a word ("rev_v1.0", "V1.0", "v1.0." at the end of
+    a sentence); not old_label where it begins another version (v1.0 in v1.0.1). As written, with their layers."""
+    if not old_label or old_label == new_label:
+        return []
+    left = "(?i)" + re.escape(old_label) + r"(?!\.?\d)"
+    stamped = plotted_texts(stamp_texts(text, old_label, new_label, "2000-01-01"))
+    return [f"{layer} text {_quote(s)}" for (s, layer), (t, _) in zip(plotted_texts(text), stamped)
+            if re.search(left, t)]
+
+
 def stamp(pcb, old_label, new_label, date, text_date=None, dry=False, fill=True):
     """Write new_label and the date (the title block's text, in the project's date format) into the board, its root
     schematic and the sheets under it that have a title block (sheets_to_stamp). The board and the root schematic
@@ -937,14 +972,7 @@ def stamp(pcb, old_label, new_label, date, text_date=None, dry=False, fill=True)
         base = _stamp_title_block(before, None, None, path, fields.get(path))
         after = _stamp_title_block(base, new_label, date, path)
         if path == pcb and old_label:
-            word = rf"(?<![\w.]){re.escape(old_label)}(?![\w.])"
-
-            def gr(m):
-                s = m.group(2)
-                if re.search(word, s):
-                    s = re.sub(DATE, text_date, re.sub(word, new_label, s))
-                return m.group(1) + s + m.group(3)
-            after = TEXT.sub(gr, after)
+            after = stamp_texts(after, old_label, new_label, text_date)
         if mask(after) != mask(base):
             raise SystemExit(f"{path}: stamping changed more than the version and date; nothing written")
         if after != before:

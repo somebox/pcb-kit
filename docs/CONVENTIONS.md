@@ -78,8 +78,9 @@ and 3-D models still hold. The project's AGENTS.md says it does this, since the 
   the same. Two variables print wrong, and release refuses a board that has one on its silkscreen, copper or mask:
   `v${REVISION}`, which prints vv1.4 (the rev is the label, its v included), and `${CURRENT_DATE}`, which prints the
   day of the plot, so no two runs make the same Gerbers and the release can't be compared with. A version typed
-  into a silkscreen text (`v1.4 2026-03-01`) is still stamped where it matches the old label and an ISO date, and
-  release says so. Leave room on the silkscreen for the longest label (v1.0.10, v10.0) and date the format makes.
+  into a silkscreen text (`v1.4 2026-03-01`) is still stamped where it matches the old label as a word, on any line
+  of the text, and an ISO date, and release says so; it warns of a text it can't stamp (a footprint's text, a text
+  box, `rev_v1.4`). Leave room on the silkscreen for the longest label (v1.0.10, v10.0) and date the format makes.
 - **The date format.** `[release] date_format` is the title block's date, so `${ISSUE_DATE}`'s, as a strftime
   format: `"%Y-%m-%d"` (the default, 2026-11-15) sorts and reads the same everywhere; `"%m.%Y"` (11.2026) or `"%Y-%m"`
   is shorter, for a small board or a project that labelled its boards by month before. It changes only what is

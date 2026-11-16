@@ -26,9 +26,10 @@ For every PCB (or those named, by key, path or folder):
    A board whose texts would print wrong is not released: v${REVISION} (vv1.0) or ${CURRENT_DATE} (the plot's day).
 4. The new version and the date (in [release] date_format) are stamped into the title blocks of the board, its root
    schematic and the sheets under it that have one (versions.stamp), and into silkscreen texts with the old label
-   typed in; ${REVISION} and ${ISSUE_DATE} print them. Refused while KiCad has the folder open; then DRC again, which
-   measures the texts as the variables fill them: no new errors, no more silkscreen warnings. A board unchanged since
-   its release gets that release's stamps where a file lacks them.
+   typed in; ${REVISION} and ${ISSUE_DATE} print them. A text that still says the old label where stamping can't
+   reach it (a footprint's text, "rev_v1.0") is a warning. Refused while KiCad has the folder open; then DRC again,
+   which measures the texts as the variables fill them: no new errors, no more silkscreen warnings. A board unchanged
+   since its release gets that release's stamps where a file lacks them.
 5. <release dir>/v<label>/ (committed, never rewritten): GERBER-<key>-v<label>.zip, the JLC BOM and CPL (of the front,
    the back or both sides, whichever the board's placed parts are on), the checklist for JLC's placement preview,
    PCBWay's BOM and centroid, schematic.pdf and board.pdf made from this version, MANIFEST.txt, and kicad/: a frozen
@@ -412,12 +413,17 @@ def release(project, pcb, part=None, version=None, note="", dry=False):
     if os.path.exists(os.path.join(rdir, lab)):
         return dict(state=f"not released: {project.rel(os.path.join(rdir, lab))} exists", checks=c)
     with open(pcb_path, encoding="utf-8") as fh:
-        wrong, typed = V.label_problems(fh.read(), on_board)
+        board = fh.read()
+    wrong, typed = V.label_problems(board, on_board)
     if wrong:
         return dict(state="not released: " + "; ".join(wrong), checks=c)
+    left = V.unstamped(board, old_label, lab)
     said = why + ((f"; {len(typed)} silkscreen text{'s' * (len(typed) > 1)} with the version typed in "
                    f"({', '.join(typed[:2])}" + (", ..." if len(typed) > 2 else "")
                    + "): ${REVISION} and ${ISSUE_DATE} follow the title block") if typed else "")
+    said += (f"; warning: {len(left)} text{'s' * (len(left) > 1)} still say{'s' * (len(left) == 1)} {old_label}, "
+             f"not stamped ({', '.join(left[:2])}" + (", ..." if len(left) > 2 else "") + "): write ${REVISION}"
+             if left else "")
     if dry:
         return dict(state="would release", version=new, label=lab, checks=c, note=said)
     day = V.today()

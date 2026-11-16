@@ -16,6 +16,14 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   `pcbkit release` gives it its next version. A part on a footprint no package rule matches, such as one imported
   from EasyEDA, gets no turn from a part rule, so that board's CPL and version stay as they are.
 
+### Fixed
+- **`pcbkit release` stamps a version typed on a text's second line.** The file writes a line break as `\n`, and
+  its `n` hid the label after it (`<name>\nv3.0 2026-11-15`), so the text kept the old version and date while the
+  title blocks took the new ones, and release reported success (the siebenuhr controller's first release,
+  2026-11-16). `v3.0.1` and `xv3.0` are still not `v3.0`. A text that would still say the old label once stamped
+  (a footprint's text, a text box, `rev_v3.0`, `V3.0`) is now a warning on the release's line. The fingerprints
+  mask such a label too, which changes them only for a board with one; none released with pcbkit has.
+
 ## [0.4.0] - 2026-11-15
 
 Versioned releases and the production record, the negotiated router, courtyard checks, and board versions

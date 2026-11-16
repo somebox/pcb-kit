@@ -129,6 +129,13 @@ SOT-23-6, whose JLC footprint lies a quarter turn from the part that rule was ch
 is right for its package only as JLC draws that part: check every part under it, not one per rule. The new rows are dated
 2026-11-15.
 
+On 2026-11-16 (RGB Spotlight v2.0): a 74AHCT1G125 (C350557) on KiCad's SOT-353_SC-70-5 a quarter turn out under the
+never-checked `^SOT-353` (+180): JLC's model lay with its legs along the pads' length and pin 1 at the far corner, so
+the rule is now -90. And the green and blue XL-HD2525 LEDs (C49237859, C49237860) a half turn from the red (C49237857)
+on the same project footprint, though all three datasheets put the cathode on pad 1: JLC's footprints for them differ.
+Read a two-pad polar part's own + and - in the viewer against the board's silk, colour by colour, not the pink dot
+alone. `^SOT-89` (PT4115, 78L05) and `^SOIC-` were right that day and are dated 2026-11-16.
+
 ## Parts for hand assembly (LCSC)
 
 - Use the cart the user named. Put the designators in each line's "Customer #".

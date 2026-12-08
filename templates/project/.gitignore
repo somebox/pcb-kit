@@ -7,3 +7,6 @@ production/orders/*/upload/
 fp-info-cache
 __pycache__/
 .DS_Store
+# Datasheet PDFs are large: bomi datasheet <LCSC> --pdf brings one back
+docs/datasheets/*.pdf
+docs/datasheets/*.PDF

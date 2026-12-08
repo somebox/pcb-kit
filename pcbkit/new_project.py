@@ -90,15 +90,22 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
     write(d / "scripts" / "builder.py", (TEMPLATES / "scripts" / "builder.py").read_text().replace("<b>", board))
     for f in ("make_previews.sh", "make_fab.sh"):
         os.chmod(d / "scripts" / f, 0o755)
+    bomi_done = False
     if bomi and shutil.which("bomi"):
-        subprocess.run(["bomi", "init", "--name", project, "--description", description or title], cwd=d / "boards" / board,
-                       capture_output=True)
+        # one bomi project per board; datasheets for the whole project go to the root docs/datasheets (bomi 1.1+)
+        r = subprocess.run(["bomi", "init", "--name", board, "--description", description or title,
+                            "--datasheet-dir", "../../docs/datasheets"],
+                           cwd=d / "boards" / board, capture_output=True, text=True)
+        bomi_done = r.returncode == 0
+        if not bomi_done:
+            print(f"bomi init failed (bomi 1.1.0 or later is needed): {(r.stderr or r.stdout).strip()}",
+                  file=sys.stderr)
     if git:
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
         subprocess.run(["git", "add", "-A"], cwd=d, check=True)
         subprocess.run(["git", "commit", "-q", "-m", f"{project}: scaffold with pcbkit new"], cwd=d, check=True)
     print(f"{d}: boards/{board}/{board}.kicad_pro, lib/{project}.*, docs/, scripts/, README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG"
-          + (", bomi" if bomi and shutil.which("bomi") else "") + (", git" if git else ""))
+          + (", bomi" if bomi_done else "") + (", git" if git else ""))
 
 
 def main(argv=None):

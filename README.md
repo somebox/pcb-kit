@@ -127,7 +127,7 @@ esp32-s3-ha-node's mock-up, and the one-sheet overview of synth-blocks' analog v
 
 ### Know what the board costs
 
-bomi keeps the BOM in step with the schematic and refreshes stock and price from JLC and LCSC. A project's BOM.md
+bomi keeps the BOM in step with the schematic and refreshes stock and price from JLC. A project's BOM.md
 lists the cost drivers, the Extended-part fees and the parts whose stock is thin.
 [library/PARTS.md](library/PARTS.md) holds the parts that built boards have proven, with the notes that made
 them work.
@@ -161,8 +161,8 @@ The skills have the agent run tools on your machine, so they do their work in Cl
   bundle's `kicad-cli` (through a background copy that shows no dock icon) and Python, so it runs on macOS only.
 - The `pcbkit` CLI, installed with uv from a clone of this repository; see [Install](#install).
 - For some of the work: [konnect](https://github.com/mixelpixx/Konnect) (schematic sheets, the JLCPCB parts cache),
-  [bomi](https://github.com/somebox/bomi) (BOM, stock, prices, datasheets), ngspice (power simulation), and librsvg,
-  poppler and ImageMagick (pictures and prints).
+  [bomi](https://github.com/somebox/bomi) 1.1.0 or later (BOM, stock, prices, datasheets), ngspice (power
+  simulation), and librsvg, poppler and ImageMagick (pictures and prints).
 
 In claude.ai chat and Cowork the skills load, but those sessions have none of these tools, so there the skills can
 only describe the steps.
@@ -221,6 +221,7 @@ uv tool install -e ~/src/pcb-kit     # gives you `pcbkit`
 pcbkit info                          # confirms where KiCad is
 pcbkit setup-kikit                   # only for panels: pins KiKit into ~/.local/share/pcbkit/kikit
 pcbkit link                          # lets project scripts `import pcbkit` under KiCad's Python and python3
+uv tool install git+https://github.com/somebox/bomi.git@v1.1.0   # for the BOM step: the bom-cost skill
 ```
 
 `link` writes one `pcbkit.pth` into the user site-packages of KiCad's Python and of the `python3` on PATH, so nothing

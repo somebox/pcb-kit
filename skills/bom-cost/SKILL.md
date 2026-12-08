@@ -6,7 +6,8 @@ description: Keep a board's BOM, stock and cost honest with bomi and the JLC par
 # BOM, stock and cost
 
 Two tools: `pcbkit jlc` for quick look-ups in konnect's JLCPCB cache (no network), and **bomi** for the project BOM
-(a `.bomi/` project per board folder, synced from the KiCad schematic, refreshed from the JLC/LCSC API).
+(a `.bomi/` project per board folder, synced from the KiCad schematic, stock and prices refreshed from JLC's search
+API; datasheets from LCSC). The commands below need bomi 1.1.0 or later (`bomi --version`).
 
 ## Start from what worked
 
@@ -19,13 +20,24 @@ in its second section.
 
 ```bash
 pcbkit jlc --desc "%buck%" --package "SOT-23%" --basic     # first look, local cache
-bomi init --name <b>                                        # once, in the board folder
-bomi import kicad <b>.kicad_sch --replace                   # in the board folder: sync LCSC numbers from the schematic
+bomi init --name <b> --datasheet-dir ../../docs/datasheets  # once, in the board folder (pcbkit new does it)
+bomi import kicad <b>.kicad_sch --replace                   # in the board folder: sync LCSC numbers and values
 bomi list --check                                           # refresh stock and price, flag problems
-bomi info U201                                              # one part, by designator or LCSC code
+bomi status --format json                                   # cost at qty 1, Basic/Preferred/Extended counts, data age
+bomi info U201                                              # one part, by designator (also in a range) or LCSC code
 bomi compare C2913202 C2913201                              # candidates side by side
-bomi datasheet C9864 --summary -o ../../docs/datasheets     # in the board folder: PDF plus a markdown summary
+bomi datasheet C9864 --summary                              # PDF plus a markdown summary, into docs/datasheets
 ```
+
+Run bomi in the board folder, or with `--project boards/<b>` from the repository root; `bomi import kicad
+boards/<b>/<b>.kicad_sch` finds the board's project from the root too. A board made before `--datasheet-dir` existed
+needs `-o ../../docs/datasheets` (or `datasheet_dir: ../../docs/datasheets` added to its `.bomi/project.yaml`).
+Set `low_stock_threshold: 5000` in bomi's config so `list` and `status` flag the same lines as the stock-risk rule
+below.
+
+`import kicad` keeps each line's KiCad value in `value`, and the notes for what was written by hand. The first import
+of a BOM made with bomi 1.0 lists "Check notes": old notes that differ from the current KiCad value. They are usually
+the value from before a part change; fix or remove them.
 
 ## BOM.md
 
@@ -33,8 +45,8 @@ Write it from bomi's output, dated, in the board's project. The sections that ha
 
 - **Source and scope:** the sync command, the date the prices were taken, what is excluded (kit parts, PCB; the assembly fees have their own section).
 - **Cost drivers:** the ten most expensive lines, with LCSC code, part, refs, quantity, cost per board at 1 and 100.
-- **Extended parts:** count them, and list the cheap swaps: a Basic value that shifts a threshold by a negligible
-  amount, one LED colour instead of four. Under Economic a swap saves the part's loading fee per order; under
+- **Extended parts:** count them (`bomi status` gives Basic, Preferred and Extended), and list the cheap swaps: a
+  Basic value that shifts a threshold by a negligible amount, one LED colour instead of four. Under Economic a swap saves the part's loading fee per order; under
   Standard, where Basic and Extended pay the same, only the difference in part price (fee table below).
 - **Stock risks:** any line under 5,000 in stock (the default of `pcbkit parts --low`), with the nearest substitute
   and what changes in the circuit if it is used.
@@ -58,8 +70,10 @@ At 5 boards, Orbitchron's double-sided driver came to $182.25 of assembly. $122.
 
 ## Rules
 
-- Stock and price numbers carry a date. Re-run `bomi list --check` before an order and update BOM.md. Its stock
-  figure may be a cached one: on 2026-11-16 it showed 124 of a TPS259470A while JLC and LCSC both had none.
+- Stock and price numbers carry a date: `bomi status` and `bomi info` show when bomi fetched them. Re-run
+  `bomi list --check` before an order and update BOM.md; it warns about a part JLC's search no longer returns,
+  whose old figures it keeps. Its stock figure is JLC's search API's, which can differ from the part page: on
+  2026-11-16 it showed 124 of a TPS259470A while JLC and LCSC both had none.
 - **Before the user signs off on an order, read every placed part's stock on JLC itself, that day**
   (`jlcpcb.com/partdetail/<LCSC code>`: In Stock and Available Order Qty, which can differ), and again when the user
   says they are about to pay on a later day. Look into each questionable figure before going on: one under the

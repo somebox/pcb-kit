@@ -26,6 +26,19 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   `^SOIC-` (LM13700, TL072), `^SOT-23` (MMBT3906) and `^LED_XINGLIGHT_HD2525$` (the red), now dated 2026-11-22.
   The parts they changed included the 74AHCT1G125 under the old `^SOT-353` +180 and the green and blue HD2525, on
   boards released before the rules above. The fab-order skill notes what the confirmation looks like.
+- **The BOM step needs bomi 1.1.0** (`uv tool install git+https://github.com/somebox/bomi.git@v1.1.0`, now in the
+  README's Install). The bom-cost skill uses what it adds: `bomi status --format json` for the cost and the Basic,
+  Preferred and Extended counts, `bomi info` on a designator inside a range, `list --check` warning about parts JLC's
+  search no longer returns, and `import kicad` keeping the KiCad value apart from hand-written notes (with "Check
+  notes" for BOMs made with bomi 1.0). It also says to set `low_stock_threshold: 5000` in bomi's config, and no
+  longer claims bomi reads stock and prices from LCSC: they come from JLC; LCSC serves the datasheets.
+- **`pcbkit new` names each board's bomi project after the board** (it took the project's name) and passes
+  `--datasheet-dir ../../docs/datasheets`, so `bomi datasheet` writes to the project's `docs/datasheets` without
+  `-o`. It reports a failed `bomi init`, where it said ", bomi" whenever bomi was on PATH. The project template's
+  `.gitignore` ignores the datasheet PDFs, as the projects' own did by hand. It runs `git init` before `bomi init`,
+  so a project made inside another repository no longer adds bomi's datasheet rule to that repository's
+  `.gitignore`; with `--no-git` the repository lasts only as long as `bomi init`. The failure-review skill passes
+  `-o docs/datasheets` to `bomi datasheet`, which wrote to the repository root when run there.
 
 ## [0.6.0] - 2026-11-18
 

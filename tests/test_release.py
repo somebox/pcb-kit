@@ -242,6 +242,103 @@ class Labels(unittest.TestCase):
         self.assertFalse(any(V.names_version(r) for r in ("0.1-draft", "3.0-draft", "", "rev A")))
 
 
+# bomi init as far as files go, as bomi 1.1.0 does it: its datasheet rule into the .gitignore of the first git
+# repository above (none when the datasheet folder is outside that tree), then .bomi/project.yaml; exits $FAKE_BOMI_EXIT
+FAKE_BOMI = r'''import os, sys
+from pathlib import Path
+here = Path.cwd().resolve()
+root = next((p for p in [here, *here.parents] if (p / ".git").exists()), here)
+try:
+    rel = (here / sys.argv[sys.argv.index("--datasheet-dir") + 1]).resolve().relative_to(root).as_posix()
+except ValueError:
+    rel = None
+if rel:
+    ignore = root / ".gitignore"
+    if not (ignore.exists() and rel + "/*.pdf" in ignore.read_text().splitlines()):
+        with open(ignore, "a") as fh:
+            fh.write(rel + "/*.pdf\n" + rel + "/*.PDF\n")
+(here / ".bomi").mkdir()
+(here / ".bomi" / "project.yaml").write_text("name: x\n")
+if os.environ.get("FAKE_BOMI_ALSO"):        # another program's edit to that file while bomi init runs
+    with open(os.environ["FAKE_BOMI_ALSO"], "a") as fh:
+        fh.write("dist/\n")
+sys.exit(int(os.environ.get("FAKE_BOMI_EXIT", "0")))
+'''
+
+
+class PcbkitNewBomi(unittest.TestCase):
+    """pcbkit new made inside another repository runs bomi init without touching that repository's .gitignore, and
+    with --no-git leaves no repository of its own behind, whether bomi init works, fails or can't be run."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = os.path.realpath(tmp.name)
+        bin_ = os.path.join(root, "bin")
+        os.mkdir(bin_)
+        write(os.path.join(bin_, "fake_bomi.py"), FAKE_BOMI)
+        write(os.path.join(bin_, "bomi"), f'#!/bin/sh\nexec "{sys.executable}" "{bin_}/fake_bomi.py" "$@"\n')
+        os.chmod(os.path.join(bin_, "bomi"), 0o755)
+        who = {f"GIT_{r}_{k}": v for r in ("AUTHOR", "COMMITTER")
+               for k, v in (("NAME", "test"), ("EMAIL", "test@example.invalid"))}
+        env = mock.patch.dict(os.environ, dict(who, PATH=bin_ + os.pathsep + os.environ.get("PATH", "")))
+        env.start()
+        self.addCleanup(env.stop)
+        self.outer = os.path.join(root, "outer")
+        os.mkdir(self.outer)
+        git(self.outer, "init", "-q")
+        write(os.path.join(self.outer, ".gitignore"), "build/\n")
+        self.project = os.path.join(self.outer, "demo")
+
+    def new(self, **kw):
+        from pcbkit import new_project
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            new_project.new(self.project, "main", **kw)
+        return err.getvalue()
+
+    def assert_outer_untouched(self):
+        self.assertEqual(read(self.outer, ".gitignore"), "build/\n")
+
+    def test_with_git(self):
+        self.new()
+        self.assert_outer_untouched()
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")
+        self.assertEqual(read(self.project, ".gitignore").splitlines().count("docs/datasheets/*.pdf"), 1)
+        self.assertIn("boards/main/.bomi/project.yaml", git(self.project, "ls-files").splitlines())
+
+    def test_no_git_whether_bomi_init_works_or_fails(self):
+        for code in ("0", "1"):
+            with self.subTest(bomi_exit=code), mock.patch.dict(os.environ, {"FAKE_BOMI_EXIT": code}):
+                shutil.rmtree(self.project, ignore_errors=True)
+                err = self.new(git=False)
+                self.assert_outer_untouched()
+                self.assertFalse(os.path.exists(os.path.join(self.project, ".git")))
+                self.assertEqual("bomi init failed" in err, code == "1")
+
+    def test_no_git_when_bomi_cannot_be_run(self):
+        real = subprocess.run
+
+        def run(cmd, *a, **kw):
+            if cmd[0] == "bomi":
+                raise OSError("bomi could not be run")
+            return real(cmd, *a, **kw)
+        with mock.patch("subprocess.run", side_effect=run), self.assertRaises(OSError):
+            self.new(git=False)
+        self.assert_outer_untouched()
+        self.assertFalse(os.path.exists(os.path.join(self.project, ".git")))
+
+    def test_no_git_keeps_another_programs_edit_to_that_gitignore(self):
+        with mock.patch.dict(os.environ, {"FAKE_BOMI_ALSO": os.path.join(self.outer, ".gitignore")}):
+            self.new(git=False)
+        self.assertEqual(read(self.outer, ".gitignore"), "build/\ndist/\n")
+
+    def test_no_git_in_a_repository_without_a_gitignore(self):
+        os.remove(os.path.join(self.outer, ".gitignore"))
+        self.new(git=False)
+        self.assertFalse(os.path.exists(os.path.join(self.outer, ".gitignore")))
+        self.assertTrue(os.path.exists(os.path.join(self.project, "boards", "main", ".bomi", "project.yaml")))
+
+
 class Stamp(unittest.TestCase):
     """stamp() on a board and its sheets: the title blocks, the sheets that have one of their own, nothing else."""
     def setUp(self):

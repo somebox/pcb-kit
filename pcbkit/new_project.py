@@ -90,6 +90,10 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
     write(d / "scripts" / "builder.py", (TEMPLATES / "scripts" / "builder.py").read_text().replace("<b>", board))
     for f in ("make_previews.sh", "make_fab.sh"):
         os.chmod(d / "scripts" / f, 0o755)
+    if git:
+        # before bomi init: bomi adds its datasheet rule to the .gitignore of the first git repository above the
+        # board, which without this would be any repository the project was created inside
+        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
     bomi_done = False
     if bomi and shutil.which("bomi"):
         # one bomi project per board; datasheets for the whole project go to the root docs/datasheets (bomi 1.1+)
@@ -101,7 +105,6 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
             print(f"bomi init failed (bomi 1.1.0 or later is needed): {(r.stderr or r.stdout).strip()}",
                   file=sys.stderr)
     if git:
-        subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
         subprocess.run(["git", "add", "-A"], cwd=d, check=True)
         subprocess.run(["git", "commit", "-q", "-m", f"{project}: scaffold with pcbkit new"], cwd=d, check=True)
     print(f"{d}: boards/{board}/{board}.kicad_pro, lib/{project}.*, docs/, scripts/, README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG"

@@ -29,9 +29,12 @@ bomi compare C2913202 C2913201                              # candidates side by
 bomi datasheet C9864 --summary                              # PDF plus a markdown summary, into docs/datasheets
 ```
 
-Run bomi in the board folder, or with `--project boards/<b>` from the repository root; `bomi import kicad
-boards/<b>/<b>.kicad_sch` finds the board's project from the root too. A board made before `--datasheet-dir` existed
-needs `-o ../../docs/datasheets` (or `datasheet_dir: ../../docs/datasheets` added to its `.bomi/project.yaml`).
+Run bomi in the board folder. From the repository root, `--project boards/<b>` picks the board's BOM, and `bomi
+import kicad boards/<b>/<b>.kicad_sch` finds it too; but `--project` doesn't move bomi: `init` always makes `.bomi/` in
+the folder it runs in, and a path given to `-o` is relative to that folder. A board made before `--datasheet-dir`
+existed has no datasheet folder of its own: add `datasheet_dir: ../../docs/datasheets` to its `.bomi/project.yaml`
+(relative to the board, so it works from anywhere), or pass `-o ../../docs/datasheets` in the board folder
+(`-o docs/datasheets` from the root).
 Set `low_stock_threshold: 5000` in bomi's config so `list` and `status` flag the same lines as the stock-risk rule
 below.
 

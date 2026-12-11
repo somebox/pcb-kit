@@ -35,7 +35,9 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 - **`pcbkit new` names each board's bomi project after the board** (it took the project's name) and passes
   `--datasheet-dir ../../docs/datasheets`, so `bomi datasheet` writes to the project's `docs/datasheets` without
   `-o`. It reports a failed `bomi init`, where it said ", bomi" whenever bomi was on PATH. The project template's
-  `.gitignore` ignores the datasheet PDFs, as the projects' own did by hand. The failure-review skill passes
+  `.gitignore` ignores the datasheet PDFs, as the projects' own did by hand. It runs `git init` before `bomi init`,
+  so a project made inside another repository no longer adds bomi's datasheet rule to that repository's
+  `.gitignore`. The failure-review skill passes
   `-o docs/datasheets` to `bomi datasheet`, which wrote to the repository root when run there.
 
 ## [0.6.0] - 2026-11-18

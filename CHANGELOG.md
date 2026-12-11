@@ -37,7 +37,7 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   `-o`. It reports a failed `bomi init`, where it said ", bomi" whenever bomi was on PATH. The project template's
   `.gitignore` ignores the datasheet PDFs, as the projects' own did by hand. It runs `git init` before `bomi init`,
   so a project made inside another repository no longer adds bomi's datasheet rule to that repository's
-  `.gitignore`; with `--no-git` it puts that `.gitignore` back as it was. The failure-review skill passes
+  `.gitignore`; with `--no-git` the repository lasts only as long as `bomi init`. The failure-review skill passes
   `-o docs/datasheets` to `bomi datasheet`, which wrote to the repository root when run there.
 
 ## [0.6.0] - 2026-11-18

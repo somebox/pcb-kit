@@ -96,20 +96,19 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
     bomi_done = False
     if bomi and shutil.which("bomi"):
-        # with --no-git inside another repository, bomi would add its rule to that repository's .gitignore; the
-        # project's own .gitignore already ignores docs/datasheets/*.pdf, so that file is put back as it was
-        outer = None if git else next((p for p in d.parents if (p / ".git").exists()), None)
-        outer_ignore = outer / ".gitignore" if outer else None
-        before = outer_ignore.read_bytes() if outer_ignore and outer_ignore.exists() else None
-        # one bomi project per board; datasheets for the whole project go to the root docs/datasheets (bomi 1.1+)
-        r = subprocess.run(["bomi", "init", "--name", board, "--description", description or title,
-                            "--datasheet-dir", "../../docs/datasheets"],
-                           cwd=d / "boards" / board, capture_output=True, text=True)
-        if outer_ignore:
-            if before is not None:
-                outer_ignore.write_bytes(before)
-            elif outer_ignore.exists():
-                outer_ignore.unlink()
+        # with --no-git inside another repository, the project has a repository of its own for the length of bomi
+        # init, so bomi finds the project's .gitignore (which already has its rule) and leaves the other one alone
+        own_git = not git and any((p / ".git").exists() for p in d.parents)
+        if own_git:
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+        try:
+            # one bomi project per board; datasheets for the whole project go to the root docs/datasheets (bomi 1.1+)
+            r = subprocess.run(["bomi", "init", "--name", board, "--description", description or title,
+                                "--datasheet-dir", "../../docs/datasheets"],
+                               cwd=d / "boards" / board, capture_output=True, text=True)
+        finally:
+            if own_git:
+                shutil.rmtree(d / ".git")
         bomi_done = r.returncode == 0
         if not bomi_done:
             print(f"bomi init failed (bomi 1.1.0 or later is needed): {(r.stderr or r.stdout).strip()}",

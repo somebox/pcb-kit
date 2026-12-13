@@ -42,9 +42,9 @@ Worked examples:
    is recalled, not checked. Review the netlist as exported, not the design notes' account of it: they drift.
 2. **Gather references.** For every IC: the datasheet and its revision. The PDF is the source: in
    `docs/datasheets/`, in another project (`fd -I -e pdf -i <part> ~/Documents/Projects ~/src`), or from the maker.
-   `bomi datasheet LCSC --summary` and the `.md` files beside the PDFs are summaries a model wrote: they find the
-   section, and they are **never the evidence** (two were wrong in Orbitchron's review, one on which pad of an LED is
-   the anode). Where the PDF can't be read and a rating rests on a distributor's listing, the finding says so.
+   `bomi datasheet LCSC --summary -o docs/datasheets` and the `.md` files beside the PDFs are summaries a model
+   wrote: they find the section, and they are **never the evidence** (two were wrong in Orbitchron's review, one on
+   which pad of an LED is the anode). Where the PDF can't be read and a rating rests on a distributor's listing, the finding says so.
    Then the vendor's evaluation-board guide (its schematic, layout and BOM are the reference design), the
    application notes the datasheet points to, and errata. Then designs like this one: earlier versions in
    `archive/`, other projects with the same LCSC code (`rg -l C3235557 -g '*.kicad_sch' ~/Documents/Projects ~/src`),

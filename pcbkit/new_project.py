@@ -90,15 +90,34 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
     write(d / "scripts" / "builder.py", (TEMPLATES / "scripts" / "builder.py").read_text().replace("<b>", board))
     for f in ("make_previews.sh", "make_fab.sh"):
         os.chmod(d / "scripts" / f, 0o755)
-    if bomi and shutil.which("bomi"):
-        subprocess.run(["bomi", "init", "--name", project, "--description", description or title], cwd=d / "boards" / board,
-                       capture_output=True)
     if git:
+        # before bomi init: bomi adds its datasheet rule to the .gitignore of the first git repository above the
+        # board, which without this would be any repository the project was created inside
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=d, check=True)
+    bomi_done = False
+    if bomi and shutil.which("bomi"):
+        # with --no-git inside another repository, the project has a repository of its own for the length of bomi
+        # init, so bomi finds the project's .gitignore (which already has its rule) and leaves the other one alone
+        own_git = not git and any((p / ".git").exists() for p in d.parents)
+        if own_git:
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+        try:
+            # one bomi project per board; datasheets for the whole project go to the root docs/datasheets (bomi 1.1+)
+            r = subprocess.run(["bomi", "init", "--name", board, "--description", description or title,
+                                "--datasheet-dir", "../../docs/datasheets"],
+                               cwd=d / "boards" / board, capture_output=True, text=True)
+        finally:
+            if own_git:
+                shutil.rmtree(d / ".git")
+        bomi_done = r.returncode == 0
+        if not bomi_done:
+            print(f"bomi init failed (bomi 1.1.0 or later is needed): {(r.stderr or r.stdout).strip()}",
+                  file=sys.stderr)
+    if git:
         subprocess.run(["git", "add", "-A"], cwd=d, check=True)
         subprocess.run(["git", "commit", "-q", "-m", f"{project}: scaffold with pcbkit new"], cwd=d, check=True)
     print(f"{d}: boards/{board}/{board}.kicad_pro, lib/{project}.*, docs/, scripts/, README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG"
-          + (", bomi" if bomi and shutil.which("bomi") else "") + (", git" if git else ""))
+          + (", bomi" if bomi_done else "") + (", git" if git else ""))
 
 
 def main(argv=None):

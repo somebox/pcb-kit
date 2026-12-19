@@ -5,7 +5,7 @@ description: Turn an off-the-shelf project box into a board outline, mounting ho
 
 # Fitting a board to an enclosure
 
-Worked example: `~/Documents/Projects/esp32-s3-ha-node` (`boards/node/enclosure.json`, LAYOUT.md, `docs/fit-check*.pdf`).
+Worked example: `~/src/esp32-s3-ha-node` (`boards/node/enclosure.json`, LAYOUT.md, `docs/fit-check*.pdf`).
 
 ## Loop
 

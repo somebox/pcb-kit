@@ -8,6 +8,8 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 ## [Unreleased]
 
 ### Fixed
+- **The esp32-s3-ha-node path in the enclosure-fit skill and the router corpus.** The project moved from
+  `~/Documents/Projects` to `~/src/esp32-s3-ha-node`, and `pcbkit reroute corpus` stopped at its board.
 - **The overview page's title keeps its width when a project has many rounds.** The rounds took the header's row
   and left the title what was over: with nine rounds, a column 36 px wide from 900 px windows up, the about text a
   word to a line. They now sit beside the title only while it keeps 30rem; otherwise they go to a row of their own

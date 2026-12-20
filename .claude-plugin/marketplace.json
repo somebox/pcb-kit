@@ -1,6 +1,6 @@
 {
   "name": "pcb-kit",
-  "description": "Shared KiCad workflow tooling and skills for the somebox hardware projects",
+  "description": "KiCad tooling and agent skills for designing, checking and ordering circuit boards",
   "owner": { "name": "Jeremy Seitz", "url": "https://github.com/somebox" },
   "plugins": [
     {

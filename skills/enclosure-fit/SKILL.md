@@ -5,7 +5,9 @@ description: Turn an off-the-shelf project box into a board outline, mounting ho
 
 # Fitting a board to an enclosure
 
-Worked example: `~/Documents/Projects/esp32-s3-ha-node` (`boards/node/enclosure.json`, LAYOUT.md, `docs/fit-check*.pdf`).
+Worked example: [example-enclosure.json](example-enclosure.json), esp32-s3-ha-node's wall-mount box: four standoffs,
+the board notched round four lid bosses, each number from the maker's drawing checked with calipers, and where it
+came from in `notes`. `pcbkit outline --help` lists every field.
 
 ## Loop
 

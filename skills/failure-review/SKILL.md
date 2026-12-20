@@ -19,13 +19,15 @@ Read it before writing or adding to one: steps 5 and 9 to 12, a look, a failed b
 [test-points.md](test-points.md) is step 6.
 
 Worked examples:
-- dodeca control board v1.3, `~/src/dodeca-v2-hardware/hardware/control-board/v1.3/POWER_REVIEW.md`: two review
-  rounds, simulations in `sim/`, a bench list.
-- siebenuhr controller-v2, `~/Documents/Projects/siebenuhr/controller-v2/docs/failure-analysis-pd-shutdown.md`: a
-  unit that failed in the field. Ranked hypotheses, each with the test that tells it apart, updated as results came in.
-- rp2354-messages-sign controller v3,
-  `~/Documents/Projects/rp2354-messages-sign/docs/reviews/2026-11-16-controller.md`:
-  a review of the changes since the first review, with the status of every earlier finding.
+- rgb-spotlight v2.0,
+  [docs/reviews/2026-10-30-v2.md](https://github.com/somebox/rgb-spotlight/blob/d252e4a/docs/reviews/2026-10-30-v2.md):
+  the verdict, findings with their evidence and how each would show on the bench, worst-case numbers from
+  [sim/worst_case.py](https://github.com/somebox/rgb-spotlight/blob/d252e4a/sim/worst_case.py), and the owner's
+  answers added a day later.
+- Three that are not public, which the rules here come from: the dodeca control board v1.3's power review (two
+  rounds, simulations, a bench list); siebenuhr controller-v2's analysis of a unit that failed in the field (ranked
+  hypotheses, each with the test that tells it apart, updated as results came in); and the message sign's
+  controller v3 review of what changed since its first review, with the status of every earlier finding.
 
 ## Steps
 
@@ -41,13 +43,14 @@ Worked examples:
    `pcbkit nets SCH` yourself, at this commit, and note each result. A result that was handed over ("ERC is clean")
    is recalled, not checked. Review the netlist as exported, not the design notes' account of it: they drift.
 2. **Gather references.** For every IC: the datasheet and its revision. The PDF is the source: in
-   `docs/datasheets/`, in another project (`fd -I -e pdf -i <part> ~/Documents/Projects ~/src`), or from the maker.
+   `docs/datasheets/`, in the user's other projects (`fd -I -e pdf -i <part> DIR...`, over the folders where they
+   keep them; ask once where that is), or from the maker.
    `bomi datasheet LCSC --summary -o docs/datasheets` and the `.md` files beside the PDFs are summaries a model
    wrote: they find the section, and they are **never the evidence** (two were wrong in Orbitchron's review, one on
    which pad of an LED is the anode). Where the PDF can't be read and a rating rests on a distributor's listing, the finding says so.
    Then the vendor's evaluation-board guide (its schematic, layout and BOM are the reference design), the
    application notes the datasheet points to, and errata. Then designs like this one: earlier versions in
-   `archive/`, other projects with the same LCSC code (`rg -l C3235557 -g '*.kicad_sch' ~/Documents/Projects ~/src`),
+   `archive/`, the user's other projects with the same LCSC code (`rg -l C3235557 -g '*.kicad_sch' DIR...`),
    open designs using the part (GitHub, "<part> kicad"), and the vendor's forum (TI E2E and the like), where other
    people's failures with the part are written up. Record each source with its document number, so a finding can
    cite the section.
@@ -173,8 +176,8 @@ findings are the same for both; the actions are not.
 
 ## When a built board has failed
 
-The same steps, starting from the symptom and kept to the blocks the hypotheses touch; the siebenuhr analysis is the
-model.
+The same steps, starting from the symptom and kept to the blocks the hypotheses touch, as siebenuhr's analysis did
+(Worked examples).
 
 1. Write down the report as given and what is known of the unit: variant, firmware, supply, how long it ran. The
    document is `docs/reviews/<date>-<board>.md`, with the ranked hypotheses in place of the findings table.

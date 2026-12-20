@@ -8,8 +8,8 @@ import sys
 
 try:
     import pcbkit  # noqa: F401
-except ImportError:  # an interpreter pcbkit is not linked into: use the checkout
-    sys.path.insert(0, os.path.expanduser(os.environ.get("PCBKIT_ROOT", "~/src/pcb-kit")))
+except ImportError:  # an interpreter pcbkit is not linked into: use the kit that made this project
+    sys.path.insert(0, os.path.expanduser(os.environ.get("PCBKIT_ROOT", "<pcbkit-root>")))
 from pcbkit import schematic as _m
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"

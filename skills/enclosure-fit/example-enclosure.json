@@ -1,0 +1,167 @@
+{
+ "name": "SZOMK AK-W-66 wall-mount box, 100 x 68 x 34 mm (manufacturer drawing, calipers 2026-10-11)",
+ "notes": [
+  "Manufacturer drawing (confirmed with calipers): PCB standoffs 62 x 29 mm, lid-screw bosses 77 x 44 mm, lid 99 x 68 outside / 65 wide inside, lid height 30 mm + 4 mm base, baseplate 124 mm long with the wall ears",
+  "The photo measurement (26.4 px/mm) was within 0.5 mm on the standoffs; the taller lid bosses read 1.3 mm long (parallax); the earlier '60.9' came from a printer that scaled the page",
+  "Screws: M2.5 self-tapping into the standoffs; board holes 2.7 mm. Plateau inside the groove about 92 x 61 mm (photo)",
+  "Board 58 x 86 mm; each corner notched around its lid boss with 1.0 mm clearance and 1.0 mm fillets (routable with a 2 mm cutter)",
+  "Screw heads: M2.5 self-tapping pan head about 5 mm; \"head\": 5.5 keeps parts and copper off the top round each hole (the standoff ring, \"boss\", is on the back)"
+ ],
+ "origin": "centre of the standoff pattern; x across the box (short axis), y along it (long axis); mm",
+ "board": {
+  "width": 58,
+  "height": 86,
+  "corner_radius": 2,
+  "cutouts": [
+   {
+    "x": 22.0,
+    "y": 38.5,
+    "boss": 7.5,
+    "clearance": 1.0,
+    "fillet": 1.0
+   },
+   {
+    "x": 22.0,
+    "y": -38.5,
+    "boss": 7.5,
+    "clearance": 1.0,
+    "fillet": 1.0
+   },
+   {
+    "x": -22.0,
+    "y": 38.5,
+    "boss": 7.5,
+    "clearance": 1.0,
+    "fillet": 1.0
+   },
+   {
+    "x": -22.0,
+    "y": -38.5,
+    "boss": 7.5,
+    "clearance": 1.0,
+    "fillet": 1.0
+   }
+  ]
+ },
+ "mounts": [
+  {
+   "name": "H1",
+   "x": -14.5,
+   "y": 31.0,
+   "hole": 2.7,
+   "boss": 6.0,
+   "screw": "M2.5 self-tapping",
+   "head": 5.5
+  },
+  {
+   "name": "H2",
+   "x": 14.5,
+   "y": 31.0,
+   "hole": 2.7,
+   "boss": 6.0,
+   "screw": "M2.5 self-tapping",
+   "head": 5.5
+  },
+  {
+   "name": "H3",
+   "x": -14.5,
+   "y": -31.0,
+   "hole": 2.7,
+   "boss": 6.0,
+   "screw": "M2.5 self-tapping",
+   "head": 5.5
+  },
+  {
+   "name": "H4",
+   "x": 14.5,
+   "y": -31.0,
+   "hole": 2.7,
+   "boss": 6.0,
+   "screw": "M2.5 self-tapping",
+   "head": 5.5
+  }
+ ],
+ "keepouts": [
+  {
+   "x": 22.0,
+   "y": 38.5,
+   "d": 7.5,
+   "what": "lid screw boss"
+  },
+  {
+   "x": 22.0,
+   "y": -38.5,
+   "d": 7.5,
+   "what": "lid screw boss"
+  },
+  {
+   "x": -22.0,
+   "y": 38.5,
+   "d": 7.5,
+   "what": "lid screw boss"
+  },
+  {
+   "x": -22.0,
+   "y": -38.5,
+   "d": 7.5,
+   "what": "lid screw boss"
+  }
+ ],
+ "drawings": [
+  {
+   "rect": [
+    61,
+    92
+   ],
+   "label": "plateau (inside the groove, photo)"
+  },
+  {
+   "rect": [
+    65,
+    96
+   ],
+   "label": "lid inside (65 wide)"
+  },
+  {
+   "rect": [
+    68,
+    124
+   ],
+   "label": "baseplate outer"
+  },
+  {
+   "circle": [
+    -2.6,
+    -54.4,
+    2.3
+   ],
+   "label": "wall ear"
+  },
+  {
+   "circle": [
+    -2.6,
+    54.4,
+    2.3
+   ],
+   "label": "wall ear"
+  },
+  {
+   "line": [
+    -29,
+    -30,
+    -29,
+    30
+   ],
+   "label": ""
+  },
+  {
+   "line": [
+    29,
+    -30,
+    29,
+    30
+   ],
+   "label": ""
+  }
+ ]
+}

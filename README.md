@@ -177,7 +177,7 @@ only describe the steps.
   - `claude plugin marketplace add somebox/pcb-kit` follows `main`. A fresh install takes `main` as it is, which can
     include commits not released yet under the current version number. Claude Code keeps one copy per version, so
     `claude plugin update` changes it only when `plugin.json`'s version does, which is at each release's bump.
-  - `claude plugin marketplace add ~/src/pcb-kit`, for working on the skills: the checkout loads in place, and edits
+  - `claude plugin marketplace add /path-to/pcb-kit`, for working on the skills: the checkout loads in place, and edits
     apply after `/reload-plugins`.
 - **pi:** `pi install /path-to/pcb-kit` (the `package.json` here declares the skills), or `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
 - **KiCad:** nothing to install; the commands drive `kicad-cli` and KiCad's Python, and konnect (the KiCad MCP server) is
@@ -216,8 +216,8 @@ lines, numbered decisions, generated files that say what made them.
 ## Install
 
 ```bash
-git clone https://github.com/somebox/pcb-kit ~/src/pcb-kit
-uv tool install -e ~/src/pcb-kit     # gives you `pcbkit`
+git clone https://github.com/somebox/pcb-kit         # anywhere; the kit runs from this clone
+uv tool install -e ./pcb-kit         # gives you `pcbkit`
 pcbkit info                          # confirms where KiCad is
 pcbkit setup-kikit                   # only for panels: pins KiKit into ~/.local/share/pcbkit/kikit
 pcbkit link                          # lets project scripts `import pcbkit` under KiCad's Python and python3
@@ -226,8 +226,8 @@ uv tool install git+https://github.com/somebox/bomi.git@v1.1.0   # for the BOM s
 
 `link` writes one `pcbkit.pth` into the user site-packages of KiCad's Python and of the `python3` on PATH, so nothing
 goes into an app bundle and it survives upgrades; `pcbkit link --remove` undoes it. Because `python3` can differ per
-directory (asdf, direnv, venvs), project scripts also carry a four-line fallback to `~/src/pcb-kit` (or `PCBKIT_ROOT`);
-see docs/CONVENTIONS.md.
+directory (asdf, direnv, venvs), project scripts also carry a four-line fallback to the kit's clone, which `pcbkit new`
+fills in and `PCBKIT_ROOT` overrides; see docs/CONVENTIONS.md.
 
 Two interpreters are involved. `pcbkit` runs in uv's Python; the commands that need `pcbnew` re-execute themselves
 under KiCad's bundled Python (3.9 on macOS), so the package code stays 3.9-compatible and dependency-free. Set

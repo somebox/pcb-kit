@@ -10,7 +10,7 @@
  },
  {
   "name": "ha-node",
-  "repo": "~/Documents/Projects/esp32-s3-ha-node",
+  "repo": "~/src/esp32-s3-ha-node",
   "commit": "4de402c39fabb1850ca0173a95550b91260745b7",
   "board": "boards/node/node.kicad_pcb",
   "keep": [

@@ -6,9 +6,11 @@ description: Simulate a board's power path in ngspice (load steps, start-up, swi
 # Power simulation with ngspice
 
 The point is to answer one design question per script, with a number and a plot, and to write the answer back into
-the design notes. The dodeca control board v1.3 (`~/src/dodeca-v2-hardware/hardware/control-board/v1.3/sim/`) is the
-worked example: boost load steps, a supply-mux trace test that found a false result, and an options sweep that
-picked the replacement part.
+the design notes. Worked examples: rgb-spotlight's
+[sim/](https://github.com/somebox/rgb-spotlight/tree/d252e4a/sim), one LED channel at full brightness and under PWM
+(`channel.py`) and a data link over a long cable (`data_cable.py`), with their results in `sim/results/`; and the
+dodeca control board v1.3's simulations, which are not public: boost load steps, a supply-mux trace test that found
+a false result, and an options sweep that picked the replacement part.
 
 ## Setup
 
@@ -37,7 +39,8 @@ on step 3's sweep. **Always:** step 1, `aborted` read, and what the model leaves
 
 ## Parts with no model
 
-A controller with a simple control law can be written from its datasheet. Example: rgb-spotlight `sim/channel.py`, a PT4115 hysteretic LED buck.
+A controller with a simple control law can be written from its datasheet. Example: rgb-spotlight's
+[sim/channel.py](https://github.com/somebox/rgb-spotlight/blob/d252e4a/sim/channel.py), a PT4115 hysteretic LED buck.
 - **Switch:** use ngspice's `SW` element. Its `VT`/`VH` give the comparator hysteresis (e.g. on below 85 mV, off above 115 mV across Rs).
 - **Control:** drive it from a B-source of the sense voltage, gated by the enable/DIM pin with `u()`.
 - **Delay:** add an RC on the control node for the comparator delay; state it as an assumption.

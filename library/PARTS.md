@@ -73,7 +73,8 @@ capacitors live in `pcbkit/parts.py`.
 | --- | --- | --- | --- | --- |
 | CH224K | C970725 | ESSOP-10 | 0 | USB-PD sink, voltage set by CFG pins |
 
-- **CH224K** (siebenuhr v2, the dimmer switch; wagiminator's USB-PD decoy in `~/src/Power-Boards` is the reference):
+- **CH224K** (siebenuhr v2, the dimmer switch; wagiminator's
+  [USB-PD decoy](https://github.com/wagiminator/Power-Boards/tree/master/USB-PD_Decoy_CH224K) is the reference):
   VDD through 1 kΩ with 1 µF, VBUS sense through 10 kΩ. The requested voltage is set by the CFG pins.
 - **siebenuhr's failure analysis** (2026-10-04) is the lesson. With CFG1 tied to VBUS it asks for 5 V, and a 5 V
   contract allows at most 3 A. The LEDs drew far more at full brightness, and nothing in the firmware capped it.

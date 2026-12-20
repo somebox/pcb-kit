@@ -8,6 +8,10 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 ## [Unreleased]
 
 ### Fixed
+- **`pcbkit new` points a project's fallback import at the kit that made it.** `scripts/builder.py` fell back to
+  `~/src/pcb-kit` when pcbkit was not linked into the interpreter, wherever the kit was cloned. It now names the
+  kit's own folder, under `~` when that is in the home folder; `PCBKIT_ROOT` still overrides it. A project made
+  before keeps its line: edit it, or set `PCBKIT_ROOT`, if the kit is not in `~/src/pcb-kit`.
 - **The overview page's title keeps its width when a project has many rounds.** The rounds took the header's row
   and left the title what was over: with nine rounds, a column 36 px wide from 900 px windows up, the about text a
   word to a line. They now sit beside the title only while it keeps 30rem; otherwise they go to a row of their own
@@ -16,6 +20,12 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   windows narrower than 860 px, down to about 650-700 px. A page changes when `pcbkit overview` next builds it.
 
 ### Changed
+- **The skills name no folders on one machine.** Worked examples that pointed into private projects
+  (`~/Documents/Projects/...`, `~/src/...`) now link to rgb-spotlight on GitHub at a pinned commit (its first v2
+  order, its failure review, its simulations) or ship in the skill (`skills/enclosure-fit/example-enclosure.json`);
+  those that are not public are described without a path. The failure-review skill searches the user's other
+  projects in the folders they say, and `pcbkit new` goes in the folder where they keep projects, asked once. The
+  pcb-kit skill's description, the marketplace's and the package's no longer say they are for one person's projects.
 - **More JLC rotations from the preview (2026-11-16).** `^SOT-353` (SC-70-5) is now -90, where its never-checked +180
   put a 74AHCT1G125 (C350557) a quarter turn out. A rule for the XINGLIGHT HD2525 LED footprint
   (`^LED_XINGLIGHT_HD2525$`, 0, seen right on the red C49237857) and part rules of 180 for the green and blue

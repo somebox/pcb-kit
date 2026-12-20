@@ -1,6 +1,6 @@
 # Routing a board by script: `pcbkit.route`
 
-A project script under KiCad's Python. Worked example: esp32-s3-ha-node `scripts/route_pcb.py`.
+A project script under KiCad's Python.
 
 - Fine-pitch chips (0.4 to 0.65 mm) first get `fanout(board, ref, P, area, track, via, skip_nets=(power and plane
   nets))`: staggered dog-bone vias out from each signal pad.

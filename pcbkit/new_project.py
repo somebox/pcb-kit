@@ -31,6 +31,15 @@ def write(path, text):
     path.write_text(text)
 
 
+def kit_location():
+    """This kit's folder as a project script's fallback import names it: under ~ when it is in the home folder, so the
+    line holds on every machine that keeps the kit in the same place."""
+    try:
+        return "~/" + KIT.relative_to(Path.home().resolve()).as_posix()
+    except ValueError:
+        return KIT.as_posix()
+
+
 def kicad_project(bdir, board, project, title, company):
     root = str(uuid.uuid4())
     today = datetime.date.today().isoformat()
@@ -87,7 +96,8 @@ def new(dir_, board, title=None, description="", company="", git=True, bomi=True
     kicad_project(d / "boards" / board, board, project, title, company)
     write(d / "scripts" / "make_previews.sh", (TEMPLATES / "scripts" / "make_previews.sh").read_text().replace("<b>", board))
     write(d / "scripts" / "make_fab.sh", (TEMPLATES / "scripts" / "make_fab.sh").read_text())
-    write(d / "scripts" / "builder.py", (TEMPLATES / "scripts" / "builder.py").read_text().replace("<b>", board))
+    write(d / "scripts" / "builder.py", (TEMPLATES / "scripts" / "builder.py").read_text().replace("<b>", board)
+          .replace('"<pcbkit-root>"', json.dumps(kit_location())))
     for f in ("make_previews.sh", "make_fab.sh"):
         os.chmod(d / "scripts" / f, 0o755)
     if git:

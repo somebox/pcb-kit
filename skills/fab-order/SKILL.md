@@ -5,8 +5,12 @@ description: Put a board order into the user's JLCPCB cart, and the parts for ha
 
 # Ordering boards at JLC
 
-Worked example: Orbitchron's first v2 order, 2026-10-26 (`~/Documents/Projects/Orbitchron/PRODUCTION.md`, its "Order
-guide", "Orders" and "Costs"). It covered three boards, three ways of splitting the assembly and an LCSC cart.
+Worked example: rgb-spotlight's first v2 order, 2026-11-16: its
+[PRODUCTION.md](https://github.com/somebox/rgb-spotlight/blob/d252e4a/PRODUCTION.md) ("Order checklist", "Costs") and
+the [order's folder](https://github.com/somebox/rgb-spotlight/tree/d252e4a/production/orders/2026-11-16-v2-first).
+Three boards: the driver on Economic assembly, the aluminium LED board on Standard, a third bought bare, and every
+polarised part checked in the placement viewer. Orbitchron's figures below are from its first order, 2026-10-26,
+which split the assembly three ways and put the hand parts into an LCSC cart.
 
 ## Ground rules
 

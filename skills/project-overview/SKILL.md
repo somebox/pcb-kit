@@ -15,8 +15,8 @@ Worked example: the pages first built for Orbitchron (four rounds, three boards)
 three boards), 2026-11-17. Orbitchron's page came to 69 kB of HTML and 4.5 MB of pictures: about 2 MB for each
 540-part board, since a board unchanged between rounds is drawn once. Rendering the three boards took 28 s. On the
 sign's page, the day after its round, three notes turned the order from "in the cart, unpaid" to "controller waits
-for RP2354As" (the part had sold out), with nothing in the round rewritten. Neither project holds those round files;
-real ones to read are in `~/Documents/Projects/esp32-s3-audio-node/docs/overview/`.
+for RP2354As" (the part had sold out), with nothing in the round rewritten. [round-file.md](round-file.md) has a
+round file from the sign, shortened, and `pcbkit overview new` starts the next round from the last.
 
 A page built by hand for one round's question (an order checked line by line, a housing in 3-D) follows the pattern
 of the page `pcbkit overview` makes. Before building one, read [pattern.md](pattern.md).

@@ -9,6 +9,7 @@ ERC or DRC (the fixture tests the versions, not the design) and without previews
 as v1.0, dated 2026-11-01 as its title block is; each case changes a copy of that project and runs pcbkit release on
 it.
 """
+import ast
 import contextlib
 import datetime
 import io
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -236,6 +238,21 @@ class Labels(unittest.TestCase):
                          ['Demo "LED"', today, "0.1-draft", "ACME"])
         self.assertEqual((V.title_rev(sch), V.title_field(sch, "date")), ("0.1-draft", today))
         self.assertEqual(V.adopt(V.title_rev(board)), "0.1.0")
+
+    def test_pcbkit_new_points_the_fallback_import_at_this_kit(self):
+        """builder.py's import for an interpreter pcbkit is not linked into names the kit that wrote it, under ~ when
+        that is in the home folder, and nothing else of the template is left unfilled."""
+        from pcbkit import new_project
+        with tempfile.TemporaryDirectory() as d:
+            new_project.new(os.path.join(d, "demo"), "main", git=False, bomi=False)
+            text = read(d, "demo", "scripts", "builder.py")
+        compile(text, "builder.py", "exec")
+        self.assertNotIn("<pcbkit-root>", text)
+        self.assertNotIn("<b>", text)
+        where = ast.literal_eval(re.search(r'environ\.get\("PCBKIT_ROOT", (".*")\)', text).group(1))
+        self.assertEqual(os.path.realpath(os.path.expanduser(where)), str(new_project.KIT))
+        home = str(Path.home().resolve())
+        self.assertEqual(where.startswith("~/"), str(new_project.KIT).startswith(home + os.sep))
 
     def test_a_first_release_adopts_only_a_draft(self):
         self.assertTrue(all(V.names_version(r) for r in ("v1.4", "1.3.1", "2.0", "v3")))

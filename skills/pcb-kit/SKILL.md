@@ -1,16 +1,15 @@
 ---
 name: pcb-kit
-description: Shared KiCad workflow commands for the somebox hardware projects. Use when checking a board (DRC, ERC, routing hygiene, net topology), producing release files (previews, JLC Gerbers/BOM/CPL, KiKit panels), looking up JLC parts, or generating schematic sheets through konnect. Also the conventions for laying out and documenting a hardware project.
+description: KiCad workflow commands from the pcbkit CLI. Use when checking a board (DRC, ERC, routing hygiene, net topology), producing release files (previews, JLC Gerbers/BOM/CPL, KiKit panels), looking up JLC parts, or generating schematic sheets through konnect. Also the conventions for laying out and documenting a hardware project.
 ---
 
 # pcb-kit
 
-`pcbkit` is installed as a CLI (`uv tool install -e ~/src/pcb-kit`). `pcbkit --help` lists the commands, `pcbkit
-<cmd> --help` the flags, for every command. Commands that need pcbnew re-run themselves under KiCad's Python; you
-never choose the interpreter. pcbkit
-runs kicad-cli from a background copy, so it shows no dock icon; a project script that runs kicad-cli takes it from
-`pcbkit.kicad.KICAD_CLI` too, and a shell command from the path `pcbkit info` prints, not from
-`/Applications/KiCad/...` or PATH.
+`pcbkit` is a CLI, installed with uv from a clone of this kit (its README, "Install"). `pcbkit --help` lists the
+commands, `pcbkit <cmd> --help` the flags, for every command. Commands that need pcbnew re-run themselves under
+KiCad's Python; you never choose the interpreter. pcbkit runs kicad-cli from a background copy, so it shows no dock
+icon; a project script that runs kicad-cli takes it from `pcbkit.kicad.KICAD_CLI` too, and a shell command from the
+path `pcbkit info` prints, not from `/Applications/KiCad/...` or PATH.
 
 ## Rules
 
@@ -60,7 +59,7 @@ runs kicad-cli from a background copy, so it shows no dock icon; a project scrip
 | An order was placed, shipped, arrived or hit a problem (a stock shortage) | add an `[[event]]` to its order.toml (`pcbkit production --help` has the fields); give it `pcb` unless it is about every board in the order, since an event without `pcb` counts for all of them. News of a parts order placed beside the boards (hand-assembly parts from a distributor) is not an event, which would mark the boards shipped: add a dated line to the order's `notes`, which ORDER.md shows. Boards and parts that arrived go in `production/stock.toml`; then `pcbkit production` and commit |
 | Spares or a rework kit to buy with an order, or a board with its own fab settings | `[[extra]]` part, qty, buy, note in its order.toml; a board's own `fab = "..."` (a front panel's black mask); then `pcbkit production` |
 | Silkscreen meant to print inside mask openings (numerals in a face panel's windows) | `keep_silk_in_mask = true` in the board's `[[release.profile]]` in pcbkit.toml (`pcbkit fab --keep-silk-in-mask` without a version), or the Gerbers lose it. Say so in the order remark too, or the fab house may clip it |
-| Start a new project | `pcbkit new ~/Documents/Projects/<name> --board <b> --title "..."`, then write DESIGN.md (requirements, constraints, candidate parts with `pcbkit jlc` stock, decisions) before any schematic |
+| Start a new project | `pcbkit new DIR/<name> --board <b> --title "..."`, in the folder where the user keeps their projects (ask once where that is), then write DESIGN.md (requirements, constraints, candidate parts with `pcbkit jlc` stock, decisions) before any schematic |
 | Fit a board to an enclosure | the enclosure-fit skill (`pcbkit outline BOARD boards/<b>/enclosure.json`); record the numbers and their accuracy in LAYOUT.md |
 | Bring an EasyEDA design into KiCad | `pcbkit import-easyeda SCH.json PCB.json boards/<b> --name <b> --lib lib --lib-name <project>` (see `--help`). Archive the JSON under `archive/vN-easyeda/`, record findings in DESIGN.md, then bomi (the bom-cost skill, "Commands"). A courtyard larger than its part stays, so look at a netview before placing tight |
 | Which part did we use for this before? | `library/PARTS.md` in this kit; `pcbkit parts TEXT` shows its current stock |

@@ -1,6 +1,6 @@
 [project]
 name = "pcbkit"
-version = "0.6.0"
+version = "0.7.0"
 description = "KiCad workflow tooling: checks, release files, schematic building, agent skills"
 license = { text = "MIT" }
 authors = [{ name = "Jeremy Seitz", email = "7750+somebox@users.noreply.github.com" }]

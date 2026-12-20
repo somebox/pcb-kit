@@ -7,6 +7,8 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
 ### Fixed
 - **`pcbkit new` points a project's fallback import at the kit that made it.** `scripts/builder.py` fell back to
   `~/src/pcb-kit` when pcbkit was not linked into the interpreter, wherever the kit was cloned. It now names the

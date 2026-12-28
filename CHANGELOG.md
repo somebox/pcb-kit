@@ -7,6 +7,11 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ## [Unreleased]
 
+### Added
+- **ESP32-S3 modules in `library/PARTS.md`**: the MINI-1-N4R2 and the WROOM-1 (N16R2, N16R8), each proven on a built
+  board, with what decides between them: which one an iron can reach, which pins the PSRAM takes, the temperature
+  ratings, and the ground pad's vias. A lesson on choosing the module together with JLC's assembly service.
+
 ## [0.7.0] - 2026-12-20
 
 ### Fixed

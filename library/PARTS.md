@@ -1,8 +1,9 @@
 # Parts that worked
 
-Status (2026-10-11): first collection, from the candle, rgb-spotlight, siebenuhr, the esphome dimmer switch, the
-ESP32 HA protoboard, motion-sound and dodeca. Stock figures come from konnect's JLC parts cache dated 2026-09-29;
-`pcbkit parts` prints the current numbers from the cache. Check with bomi before an order.
+Status (2026-12-28): first collection on 2026-10-11, from the candle, rgb-spotlight, siebenuhr, the esphome dimmer
+switch, the ESP32 HA protoboard, motion-sound and dodeca; the ESP32-S3 modules added on 2026-12-28. Stock figures come
+from konnect's JLC parts cache dated 2026-09-29, the modules' from the cache of 2026-11-03; `pcbkit parts` prints the
+current numbers from the cache. Check with bomi before an order.
 
 A part goes in the first section once it has been on a board that was built and worked. Parts that are in a design
 but not built yet go in the second section, with the project that will prove them. The stock resistors and
@@ -54,6 +55,29 @@ capacitors live in `pcbkit/parts.py`.
   N-FET that switches fully from a 3.3 V GPIO, with a 100 Ω gate resistor and a 10 kΩ pull-down. The B5819W goes
   across inductive loads (motors, solenoids, LED strips on long cables). GOODWORK's AO3402 (C2938369) is a third of
   the price with more stock.
+
+### ESP32-S3 modules
+
+| Part | LCSC | Package | Stock | Use |
+| --- | --- | --- | --- | --- |
+| ESP32-S3-MINI-1-N4R2 | C3013941 | LGA 15.4×20.5 | 916 | Wi-Fi and BLE module, 4 MB flash, 2 MB PSRAM |
+| ESP32-S3-WROOM-1-N16R2 | C2913205 | SMD 18×25.5 | 9k | Wi-Fi and BLE module, 16 MB flash, 2 MB quad PSRAM |
+| ESP32-S3-WROOM-1-N16R8 | C2913202 | SMD 18×25.5 | 33k | same module, 8 MB octal PSRAM |
+
+- **ESP32-S3-MINI-1** (ESP32 candle base, the N4R2): the smaller of the two, 15.4 × 20.5 × 2.4 mm. It is reflow only:
+  all its pads are underneath, and the outer ones stop 0.3 mm inside the module's edge, so an iron can't reach them.
+  On the N4R2, IO26 goes to the PSRAM and isn't free. The N8 (C2913206, 8 MB flash, no PSRAM) differs only in its
+  memory and has had far more stock, but it hasn't been on a built board here yet.
+- **ESP32-S3-WROOM-1** (pixel-prop, the N16R2; esp32-s3-ha-node, the N16R8): 18 × 25.5 × 3.1 mm. JLC reflowed both.
+  Its 40 pads run to the edge with half-holes at 1.27 mm pitch, so an iron can reach them; hand-soldering one hasn't
+  been tried here. On the ha-node, flash, PSRAM, Wi-Fi and native USB all checked out on the first board.
+- **Pick the PSRAM before the pins.** The R2 parts use quad SPI and leave IO35–37 free. Octal PSRAM (R8, R16V) takes
+  IO35–37, and on the R16V IO47/48 run at 1.8 V. The R8 and R16V are rated to 65 °C ambient, the R2 to 85 °C;
+  turning on PSRAM ECC raises them to 85 °C and costs 1/16 of the PSRAM.
+- **The ground pad** needn't be soldered, though it helps the module shed heat. The ha-node's footprint has twelve open
+  0.3 mm vias in it, where KiCad's has 0.2 mm ones, below JLC's standard 2-layer hole size. The order's remark has to
+  say that the open vias are intended.
+- Sizes, pins and ratings are from Espressif's datasheets (MINI-1 v1.7, WROOM-1 v1.8).
 
 ### Power for small ESP32 boards
 
@@ -113,3 +137,7 @@ capacitors live in `pcbkit/parts.py`.
   price, and it is easier to hand-solder.
 - For anything that drives a connector, check what happens when one side is unpowered: LVC1T45 and AHCT parts
   isolate, HCT parts back-power.
+- **Choose the ESP32-S3 module together with the assembly service.** On 2026-11-15 JLC listed every ESP32-S3 module
+  (WROOM, MINI and PICO) as Standard-only, so an Economic board would need its module soldered by hand, and of the first
+  two only the WROOM-1 can be. Economic did take the bare S3 chips and the C3-WROOM-02, C5-WROOM-1 and C6-WROOM-1
+  modules. This changes: check the part's page when quoting.

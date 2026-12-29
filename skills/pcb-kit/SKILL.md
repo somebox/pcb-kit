@@ -1,6 +1,8 @@
 ---
 name: pcb-kit
 description: KiCad workflow commands from the pcbkit CLI. Use when checking a board (DRC, ERC, routing hygiene, net topology), producing release files (previews, JLC Gerbers/BOM/CPL, KiKit panels), looking up JLC parts, or generating schematic sheets through konnect. Also the conventions for laying out and documenting a hardware project.
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI. konnect for schematic sheets and the JLCPCB parts cache.
 ---
 
 # pcb-kit

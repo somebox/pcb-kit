@@ -1,6 +1,8 @@
 ---
 name: project-overview
-description: "Make and update a hardware project's overview page, docs/overview.html: the project on one page for the user. Use when a major design round is done (a review and its decisions, a re-layout, a release, an order), when the user asks where the project stands or for the overview, status or review page, or to note a small change on it. Not for PRODUCTION.md's generated overview or the one-sheet design picture (visual-review)."
+description: "Make and update a KiCad hardware project's overview page, docs/overview.html: the project on one page for the user. Use when a major design round is done (a review and its decisions, a re-layout, a release, an order), when the user asks where the project stands or for the overview, status or review page, or to note a small change on it. Not for PRODUCTION.md's generated overview or the one-sheet design picture (visual-review)."
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI. librsvg for the layer pictures.
 ---
 
 # The project's overview page

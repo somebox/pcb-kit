@@ -1,6 +1,8 @@
 ---
 name: enclosure-fit
-description: Turn an off-the-shelf project box into a board outline, mounting holes and keep-outs, and check the fit with paper before ordering. Use when a board has to fit an enclosure, when the user sends a photo or drawing of a box, or when a placement needs checking against the box.
+description: Turn an off-the-shelf project box into a KiCad board outline, mounting holes and keep-outs, and check the fit with paper before ordering. Use when a board has to fit an enclosure, when the user sends a photo or drawing of a box, or when a placement needs checking against the box.
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI.
 ---
 
 # Fitting a board to an enclosure

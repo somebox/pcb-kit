@@ -24,6 +24,10 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   for all. The list is grouped by the catalog's sub-headings.
 - **The router's status says what has been made with it**, in the routing skill, the README and docs/ROUTER.md: the six
   boards it was judged on haven't been built with its routing, and the first board ordered with it hasn't been tested.
+- **The skills, the plugin and the pi package can be found by what they are for.** Every skill's description names KiCad,
+  and its frontmatter has the licence and what it needs (`compatibility`). `plugin.json` has keywords, the icon, and
+  documentation and support links; the marketplace entry has a category and tags; `package.json` has `pi-package` among
+  its keywords, the licence and the repository. The README installs a release in pi from GitHub.
 
 ### Fixed
 - **The README says what `pcbkit` sends and where it runs.** `import-easyeda` downloads 3-D models from

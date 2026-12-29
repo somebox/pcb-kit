@@ -185,7 +185,9 @@ only describe the steps.
     `claude plugin update` changes it only when `plugin.json`'s version does, which is at each release's bump.
   - `claude plugin marketplace add /path-to/pcb-kit`, for working on the skills: the checkout loads in place, and edits
     apply after `/reload-plugins`.
-- **pi:** `pi install /path-to/pcb-kit` (the `package.json` here declares the skills), or `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
+- **pi:** `pi install git:github.com/somebox/pcb-kit@v0.7.0` installs that release (the `package.json` here declares the
+  skills). For working on them, `pi install /path-to/pcb-kit`, or one alone with
+  `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
 - **KiCad:** nothing to install; the commands drive `kicad-cli` and KiCad's Python, and konnect (the KiCad MCP server) is
   used from both agents and `pcbkit.schematic`.
 

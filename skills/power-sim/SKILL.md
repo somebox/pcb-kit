@@ -1,6 +1,8 @@
 ---
 name: power-sim
-description: Simulate a board's power path in ngspice (load steps, start-up, switchover, brown-out and reset margins) to choose parts and check design notes. Use when a question is "does the rail stay above X when Y happens", "does the reset/supervisor trip", or "which of these parts behaves better", and a hand calculation is not convincing.
+description: Simulate a KiCad board's power path in ngspice (load steps, start-up, switchover, brown-out and reset margins) to choose parts and check design notes. Use when a question is "does the rail stay above X when Y happens", "does the reset/supervisor trip", or "which of these parts behaves better", and a hand calculation is not convincing.
+license: MIT
+compatibility: ngspice and the pcbkit CLI.
 ---
 
 # Power simulation with ngspice

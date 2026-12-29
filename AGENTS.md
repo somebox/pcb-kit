@@ -30,7 +30,7 @@ To cut a release:
 
 ```bash
 python3 scripts/release.py bump 0.4.0   # on a branch: the four version strings, and [Unreleased] -> [0.4.0] - today
-                                        # by hand: the `#vX.Y.Z` in README.md, "Using it from an agent"
+                                        # by hand: `#vX.Y.Z` and `@vX.Y.Z` in README.md, "Using it from an agent"
                                         # commit as "release: 0.4.0", open a PR, merge it
 git switch main && git pull
 python3 scripts/release.py tag          # checks main is clean and pushed, then makes the annotated tag v0.4.0

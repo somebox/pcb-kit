@@ -1,6 +1,8 @@
 ---
 name: visual-review
 description: "Make and read pictures of a KiCad board or design question: region views coloured by net, layout options side by side, 3-D renders, ratsnest pictures, one-sheet overviews, 1:1 prints, simulation plots. Use when reviewing a power stage, a placement, an enclosure fit or a check result, when choosing between layout options, or when a picture would show the user a finding faster than a table."
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI. librsvg, poppler and ImageMagick for pictures and prints.
 ---
 
 # Visual review

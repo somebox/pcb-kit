@@ -7,7 +7,8 @@ description: "Re-route a KiCad board's signals with the negotiated router, `pcbk
 
 `pcbkit reroute` takes a placed board and lays its signals again, whoever routed it first, and leaves the result
 beside the project's board for you to compare: it never writes the board. **It is experimental**: six boards routed
-and judged by DRC and by eye, none built yet, so say so when you present a result.
+and judged by DRC and by eye, and the first board made with its routing not tested yet (2026-12-29), so say so when you
+present a result.
 [docs/ROUTER.md](../../docs/ROUTER.md) has the method, every setting and the limits.
 
 ## Steps

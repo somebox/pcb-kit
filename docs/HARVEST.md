@@ -7,7 +7,7 @@ and spotlight (rgb-spotlight) repos were byte-identical; the kit version is the 
 | --- | --- | --- |
 | `pcbkit/konnect.py` | `scripts/kmcp.py` (same in all three) | binary overridable with `KONNECT_BIN` |
 | `pcbkit/schematic.py` | `scripts/builder.py` (three variants) | merged: sign's base, siebenuhr's `P2`, `glob` labels and `mark_dnp`, spotlight's `unit` and reference dedupe. `P` and `POWER` set with `configure()` instead of editing the module |
-| `pcbkit/parts.py` | the `RES`/`CAP` tables inside `builder.py` | now a module; `library/parts.md` should grow from it |
+| `pcbkit/parts.py` | the `RES`/`CAP` tables inside `builder.py` | now a module, the stock resistors and capacitors; the other parts are in `library/PARTS.md` |
 | `pcbkit/checks/drc.py` | `scripts/drcsum.py` (same) + dodeca `tools/unrouted.py` | one command: summary, errors, unconnected by net and footprint, split zones |
 | `pcbkit/checks/erc.py` | spotlight `scripts/erc.py` (kicad-cli) | the sign/siebenuhr `erc.py` used konnect's `run_erc`; same information |
 | `pcbkit/checks/netlist.py` | `scripts/netcheck.py` (sign/siebenuhr same, spotlight richer) | the parser and the `expect`/`same` helpers; each project's assertions stay in the project |
@@ -41,7 +41,7 @@ and spotlight (rgb-spotlight) repos were byte-identical; the kit version is the 
 | siebenuhr controller-v2 | migrated 2026-10-10 (commit `scripts: use pcb-kit for the shared tooling`): `scripts/builder.py` is a 15-line glue module, the copied scripts are gone, README lists the pcbkit commands. Its own routing chain (`scripts/route/`, built on KiCadRoutingTools) is untouched |
 | rp2354-messages-sign | migrated 2026-10-10 (commit `scripts: use pcb-kit for the shared tooling`): `builder.py` is glue that becomes `pcbkit.schematic` (its module/archive scripts set `builder.P`), the three `make_*.sh` wrappers call `pcbkit previews/panel/fab`, `netcheck.py` sits on the kit's parser. Kept: `char_variants.py`, the generators, `route_strip.py`, `route_controller.py`, `resilk.py`, `renumber_controller.py`, `check_char_netlist.py`. 2026-10-18: `route_strip.py` is cut to the LED-strip fan-in and the escape pin lists; `gen_char_module.py` calls `pcbkit.route` for GND stitching, escape vias, pad ties and the maze router, and `route_controller.py` uses its `writer`, `plane_vias`, `neckdown` and `audit_track_ends`. `make_panel.sh` passes `--hide-refs` |
 | rgb-spotlight | migrated 2026-10-10, committed in that repo as `05d2b1d`. `builder.py` is glue that becomes `pcbkit.schematic` (power symbols GND, +5V, +12V), `netcheck.py` keeps its driver-board assertions on the kit's parser, `set_outline.py` and the two `make_*_pcb.sh` use `pcbkit drc`, `make_previews.sh` wraps `pcbkit previews`. 2026-10-11: `mech.strip_outline_file` uses `pcbkit.mech.top_level_blocks`; `scripts/make_fab.sh` from `templates/project`; LAYOUT.md and PRODUCTION.md per CONVENTIONS; `pcbkit check` findings fixed or explained (open 12 V ring, net-class width); `sim/channel.py` on `pcbkit.spice` (behavioural PT4115 channel). Kept: `mech.py` (outline presets), `make_lib.py`, `ratsnest.py`, `route_driver.py`, `route_strip.py`, the generators |
-| dodeca-v2-hardware | not yet; v1.3 stays as is until it is ordered |
+| dodeca-v2-hardware | releases and orders since 2026-11-17: `pcbkit.toml`, `pcbkit release` (control board v1.3 to v1.4.1) and `pcbkit production`; the board arrived on 2026-12-03. Its design tools stay its own (`hardware/control-board/v1.3/tools/`), older copies of what the kit has among them (`netview.py`, `route_check.py`, `cleanup_tracks.py`, `jlc_fab.py`, `sexp.py`): candidates to switch at its next revision |
 
 ## Still in the projects (candidates for the next pass)
 
@@ -59,8 +59,9 @@ and spotlight (rgb-spotlight) repos were byte-identical; the kit version is the 
   `route.py` (Freerouting driver), `assemble.py` (schematic from `design/*.json`), `silkscreen.py`, `guide_images.py`.
 - `scripts/make_fab.sh` is still per project (board list, which boards get panels); the DRC gate and the exports are the kit's.
 - siebenuhr `scripts/route/` (`route_board.sh` drives KiCadRoutingTools: power copper, guards, gap router, cleanup, GND fill) is the
-  first project chain on that router and the model for a `pcbkit route` wrapper; `enclosure_check.py`, `enclosure_heightmap.py`, `placement_plan.py`; spotlight `mech.py`,
-  `set_outline.py`; sign `resilk.py`, `renumber_controller.py`, `build_matrix.py`. siebenuhr's `scripts/layout/score.py`, spotlight's
+  first project chain on that router, and was to be the model for a `pcbkit route` wrapper; since 2026-11-01 the kit has a router
+  of its own, `pcbkit reroute`, from the same project. Also there: `enclosure_check.py`, `enclosure_heightmap.py`,
+  `placement_plan.py`; spotlight `mech.py`, `set_outline.py`; sign `resilk.py`, `renumber_controller.py`, `build_matrix.py`. siebenuhr's `scripts/layout/score.py`, spotlight's
   `ratsnest.py` and Orbitchron's `drv_place_score.py` and `route_extras.py` are covered by `pcbkit.placement`, `pcbkit.route` and
   `pcbkit cleanup --dangling` (2026-10-14); switch them when next touched (siebenuhr's quick maze route per variant has no kit
   counterpart yet).

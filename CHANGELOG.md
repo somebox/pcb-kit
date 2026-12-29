@@ -22,8 +22,14 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
   and out (`1000 / 20`), or `–`. The stock figures there went stale; `pcbkit parts` prints the parts cache's.
 - **`pcbkit parts` flags a part as LOW under its own level**, 5000 where it has none. `--low N` still sets one level
   for all. The list is grouped by the catalog's sub-headings.
+- **The router's status says what has been made with it**, in the routing skill, the README and docs/ROUTER.md: the six
+  boards it was judged on haven't been built with its routing, and the first board ordered with it hasn't been tested.
 
 ### Fixed
+- **The README says what `pcbkit` sends and where it runs.** `import-easyeda` downloads 3-D models from
+  modules.easyeda.com, which "What it runs and sends" left out when it said that only the two setup commands use the
+  network. pcbkit also runs on Linux (since 0.4.0), where the README said macOS only; it now names what has been tried
+  there. The project statuses in docs/HARVEST.md and docs/CI-PLAN.md are current again.
 - **`pcbkit import-easyeda` joins polygon pads to the pour of their net.** A pad EasyEDA drew as a POLYGON (a solder
   jumper's) came out isolated in a GND pour that joined it by spokes in EasyEDA, and DRC reported it unconnected.
   KiCad's importer gives such a pad a 1 nm anchor, and a refill makes a pad's spokes no wider than its anchor and leaves

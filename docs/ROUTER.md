@@ -6,8 +6,10 @@ that helps, routes every signal net together, puts the test pads back where thei
 and reports the old routing and the new one on the same measures. It never writes your board: the result is a new
 `final.kicad_pcb` under `build/reroute/`.
 
-**Status (2026-11-01): experimental.** It has routed six boards with no failed connection, and they beat their old
-routing on most counts (see [Results](#results)). Those boards were judged by DRC and by eye. None has been built yet.
+**Status (2026-12-29): experimental.** It has routed six boards with no failed connection, and they beat their old
+routing on most counts (see [Results](#results)). Those boards were judged by DRC and by eye, and none has been built
+with that routing. The first board ordered with it, esp32-s3-audio-node v0.1 (4 layers, 57 nets, no failed connection),
+arrived on 2026-12-03 and hasn't been assembled or tested yet. How it routes hasn't changed since 2026-11-02.
 
 ```bash
 pcbkit setup-router                       # once: its own Python, with numba, numpy, scipy and pillow

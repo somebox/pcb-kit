@@ -7,6 +7,11 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+A stock watch list in the parts catalog, EasyEDA polygon pads joined to their pour, and documentation and metadata
+brought up to date.
+
 ### Added
 - **ESP32-S3 modules in `library/PARTS.md`**: the MINI-1 (N8, N4R2) and the WROOM-1 (N16R2, N16R8), each proven on a
   built board, with what decides between them: which one an iron can reach, which pins the PSRAM takes, the temperature

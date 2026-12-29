@@ -11,6 +11,17 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 - **ESP32-S3 modules in `library/PARTS.md`**: the MINI-1 (N8, N4R2) and the WROOM-1 (N16R2, N16R8), each proven on a
   built board, with what decides between them: which one an iron can reach, which pins the PSRAM takes, the temperature
   ratings, and the ground pad's vias. A lesson on choosing the module together with JLC's assembly service.
+- **`pcbkit parts --watch`** prints the parts whose stock is watched, with the levels to alert at, as JSON. A daily
+  stock watch can take its list from the catalog instead of keeping its own.
+- **The parts that the boards of December 2026 proved, in `library/PARTS.md`**: LED drivers (TM5020A, PT4115), LEDs
+  (WS2816C, WS2811, the 3 W, UV and warm white ones), bucks (TLV62569, TPS5430, TPS62933), the TPS55288 LED rail, the
+  TPS259470A eFuse and the CH224A. Parts in designs not built yet, and a section for parts that are only watched.
+
+### Changed
+- **`library/PARTS.md` has "Alert below" where it had "Stock"**: the levels at which the stock watch calls a part low
+  and out (`1000 / 20`), or `–`. The stock figures there went stale; `pcbkit parts` prints the parts cache's.
+- **`pcbkit parts` flags a part as LOW under its own level**, 5000 where it has none. `--low N` still sets one level
+  for all. The list is grouped by the catalog's sub-headings.
 
 ## [0.7.0] - 2026-12-20
 

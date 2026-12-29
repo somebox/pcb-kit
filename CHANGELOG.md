@@ -23,6 +23,16 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 - **`pcbkit parts` flags a part as LOW under its own level**, 5000 where it has none. `--low N` still sets one level
   for all. The list is grouped by the catalog's sub-headings.
 
+### Fixed
+- **`pcbkit import-easyeda` joins polygon pads to the pour of their net.** A pad EasyEDA drew as a POLYGON (a solder
+  jumper's) came out isolated in a GND pour that joined it by spokes in EasyEDA, and DRC reported it unconnected.
+  KiCad's importer gives such a pad a 1 nm anchor, and a refill makes a pad's spokes no wider than its anchor and leaves
+  out any under the zone's minimum thickness. The import now gives a polygon pad in a pour of its net an anchor as wide
+  as the pour's spokes, which leaves its copper as it is; where that doesn't fit in the copper, the pad is joined
+  solidly. It lists the pads it changed. Polygon pads on other nets, or outside the pour, stay as imported. A
+  library made by an earlier import is still reused: a custom pad's anchor no longer counts when footprints are
+  compared.
+
 ## [0.7.0] - 2026-12-20
 
 ### Fixed

@@ -22,6 +22,9 @@ symbols unlinked from the footprints. This converts the schematic itself, keepin
   * what KiCad's PCB importer gets wrong is corrected: -100 mm paste margins, every designator shown, duplicate
     vias, EasyEDA layer names, zone fill minimums, the copper-pour keep-outs on User.4 it makes of EasyEDA's pin
     outlines, Edge.Cuts ends a few microns apart; the zones are refilled and the board saved filled;
+  * polygon pads (solder jumpers) in a pour of their net get an anchor as wide as the pour's spokes, inside their
+    copper: KiCad's importer gives them a 1 nm one, for which a refill makes no spokes, so the pads were left
+    unconnected. Where such an anchor doesn't fit, the pad is joined solidly. The pads changed are listed;
   * each part's body is drawn on F.Fab/B.Fab from EasyEDA's component-shape layer (99), which KiCad's importer
     drops, leaving the body only in silk drawn well off it;
   * courtyards that miss a part's pads or body, or sit on the other side from its pads (KiCad's importer often
@@ -843,13 +846,13 @@ def footprint_signature(pcbnew, fp):
     outline, back copper, margins, inner copper). Everything a fab makes from a pad is in it, so footprints that differ
     in a hole size, a pad type, a pad's angle, a custom pad's copper or a paste or mask margin compare different. The
     outline (each outline's points in order, with its holes', in the library's frame) is there for the shapes size and
-    angle don't describe: custom pads (EasyEDA's polygon pads, whose size is only their anchor's), chamfered rectangles
-    and trapezoids. Back and inner copper are there for a pad whose padstack gives other layers other copper (KiCad's
-    front/inner/back and custom padstacks): each layer's shape, width, height, x and y from the hole, corner ratio and
-    outline; a custom padstack's inner layers by their place counted from the library footprint's top (a flip on a board
-    of more than two copper layers turns them over). KiCad keeps a custom padstack's inner layers differently on a board
-    and in a library, so such a pad can compare different from its own library footprint: the import then makes a
-    variant rather than reuse it. (EasyEDA's pads have no padstacks.) Margins are the pad's solder paste margin, paste
+    angle don't describe: custom pads (EasyEDA's polygon pads; their size is only their anchor's, and left out),
+    chamfered rectangles and trapezoids. Back and inner copper are there for a pad whose padstack gives other layers
+    other copper (KiCad's front/inner/back and custom padstacks): each layer's shape, width, height, x and y from the
+    hole, corner ratio and outline; a custom padstack's inner layers by their place counted from the library
+    footprint's top (a flip on a board of more than two copper layers turns them over). KiCad keeps a custom
+    padstack's inner layers differently on a board and in a library, so such a pad can compare different from its own
+    library footprint: the import then makes a variant rather than reuse it. (EasyEDA's pads have no padstacks.) Margins are the pad's solder paste margin, paste
     margin ratio and solder mask margin: its own override, else the footprint's, else 0 (none, the board's own)."""
     flip, local = fp.IsFlipped(), library_frame(pcbnew, fp)
     near, far = (pcbnew.B_Cu, pcbnew.F_Cu) if flip else (pcbnew.F_Cu, pcbnew.B_Cu)
@@ -865,9 +868,10 @@ def footprint_signature(pcbnew, fp):
 
     def copper(p, layer, swap, x, y):
         """A pad's copper on one layer: (shape, width, height, x and y from the hole, corner ratio, outline); width
-        and height swapped when the pad's sides are."""
+        and height swapped when the pad's sides are, and 0 for a custom pad, whose outline has all its copper: its
+        size is its anchor's, which join_polygon_pads changes on some placements."""
         shape, size = p.GetShape(layer), p.GetSize(layer)
-        w, h = (round(pcbnew.ToMM(v), 3) for v in (size.x, size.y))
+        w, h = (0.0 if shape == pcbnew.PAD_SHAPE_CUSTOM else round(pcbnew.ToMM(v), 3) for v in (size.x, size.y))
         cx, cy = local(p.ShapePos(layer))
         outline = None
         if shape in drawn:
@@ -1643,6 +1647,43 @@ def close_outline(pcbnew, board, tol=0.05):
     return out
 
 
+def join_polygon_pads(pcbnew, board):
+    """Let KiCad's refill join EasyEDA's polygon pads to the pours they are in. KiCad's importer makes each a custom
+    pad whose anchor is a 1 nm circle; a refill makes a pad's thermal spokes no wider than its anchor and leaves out
+    any under the zone's minimum thickness, so the pad got the gap and no spokes, whatever EasyEDA's pour had. A pad
+    in the outline of a pour of its net that joins pads by spokes gets an anchor as wide as those, which leaves its
+    copper as it is. Where that anchor would stick out of the copper (a narrow pad, or a concave one round its own
+    centre), the pad is joined solidly instead. (The fill KiCad's importer stores can't say which pads EasyEDA
+    joined: it has lost its holes, and covers pads of other nets too.) Returns the pads, as "JP1 pad 2 (GND)":
+    (given an anchor, solid)."""
+    anchored, solid = [], []
+    zones = [z for z in board.Zones() if z.GetNetCode() > 0 and z.GetPadConnection() == pcbnew.ZONE_CONNECTION_THERMAL]
+    for fp in sorted(board.GetFootprints(), key=ref_order):
+        for p in fp.Pads():
+            spoke = 0
+            for z in zones:
+                for layer in z.GetLayerSet().Seq() if z.GetNetCode() == p.GetNetCode() else ():
+                    if not p.IsOnLayer(layer) or p.GetShape(layer) != pcbnew.PAD_SHAPE_CUSTOM:
+                        continue
+                    if min(p.GetSize(layer).x, p.GetSize(layer).y) >= z.GetMinThickness():
+                        continue
+                    inside = pcbnew.SHAPE_POLY_SET(p.GetEffectivePolygon(layer))
+                    inside.BooleanIntersection(z.Outline())
+                    if inside.Area() > 0:
+                        spoke = max(spoke, z.GetThermalReliefSpokeWidth())
+            if not spoke:
+                continue
+            # an EasyEDA pad has the same copper on every layer it is on, which KiCad keeps under F.Cu
+            size, area = pcbnew.VECTOR2I(p.GetSize(pcbnew.F_Cu)), p.GetEffectivePolygon(pcbnew.F_Cu).Area()
+            p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(spoke, spoke))
+            fits = p.GetEffectivePolygon(pcbnew.F_Cu).Area() - area < pcbnew.FromMM(0.001) ** 2
+            if not fits:
+                p.SetSize(pcbnew.F_Cu, size)
+                p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            (anchored if fits else solid).append(f"{fp.GetReference()} pad {p.GetNumber()} ({p.GetNetname()})")
+    return anchored, solid
+
+
 def unlinked_footprint(pcbnew, fp, is_part):
     """A footprint with no symbol: (problem or None, its nets). A part of the EasyEDA PCB (is_part) that carries
     nets is a real difference from the schematic. Anything else is made board-only, out of the BOM and the
@@ -1814,6 +1855,7 @@ def update_board(pcb_path, links, sch_pins, nick, meta, force, shown, pretty, ke
     for z in b.Zones():
         z.SetMinThickness(pcbnew.FromMM(0.15))
         z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.2))
+    polygon_pads = join_polygon_pads(pcbnew, b)
     # KiCad's importer drops EasyEDA's component shapes (layer 99), leaving the body only in silk drawn well off it
     drawn = draw_bodies(pcbnew, [fp for fp in sorted(b.GetFootprints(), key=ref_order)
                                  if fp.GetReference() in fp_refs], bodies or {})
@@ -1847,7 +1889,7 @@ def update_board(pcb_path, links, sch_pins, nick, meta, force, shown, pretty, ke
                 problems=problems, schematic_only=schematic_only, loose_nets=loose_nets, unpinned=unpinned,
                 fp_names=fp_names, gaps=gaps, keepouts=keepouts, footprints=len(placements),
                 courtyards=bad_courtyards, courtyards_kept=keep_courtyards, lib_kept=lib_kept,
-                courtyards_removed=dict(removed_courtyards), bodies=drawn,
+                courtyards_removed=dict(removed_courtyards), bodies=drawn, polygon_pads=polygon_pads,
                 models=dict(plans=plans, placed=placed, notes=model_notes, unfit=unfit, waiting=waiting))
 
 
@@ -1949,6 +1991,13 @@ def report_lines(fixes, sym_stats, links, sym_lib):
     if fixes["keepouts"]:
         out.append(f"removed {fixes['keepouts']} copper-pour keep-outs on User layers inside footprints "
                    "(EasyEDA's pin outlines; DRC items_not_allowed)")
+    anchored, solid = fixes["polygon_pads"]
+    if anchored:
+        out.append("polygon pads in a pour of their net, given an anchor as wide as its spokes, inside their copper, so "
+                   "the refill joins them (KiCad makes no spokes for the importer's 1 nm anchor): " + ", ".join(anchored))
+    if solid:
+        out.append("polygon pads in a pour of their net, joined to it solidly: an anchor as wide as its spokes doesn't "
+                   "fit in their copper: " + ", ".join(solid))
     for gap, x, y in fixes["gaps"]:
         out.append(f"outline: closed a {gap:.4f} mm gap between Edge.Cuts ends at ({x:.2f}, {y:.2f})")
     if fixes["courtyards"]:

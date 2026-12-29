@@ -14,7 +14,8 @@ API; datasheets from LCSC). The commands below need bomi 1.1.0 or later (`bomi -
 `library/PARTS.md` in the kit lists the parts that have been on built boards, with their circuit notes and the
 lessons from them. Check it before searching, and run `pcbkit parts` for their current stock. When a new part has
 been built and works, add it there with the project and what to watch for; parts in a design that isn't built yet go
-in its second section.
+in its second section. Its "Alert below" column (`1000 / 20`: low, out) puts a part on the daily stock watch: give a
+level to one that is hard to replace or has run out before, and `–` to the rest.
 
 ## Commands
 
@@ -51,7 +52,7 @@ Write it from bomi's output, dated, in the board's project. The sections that ha
 - **Extended parts:** count them (`bomi status` gives Basic, Preferred and Extended), and list the cheap swaps: a
   Basic value that shifts a threshold by a negligible amount, one LED colour instead of four. Under Economic a swap saves the part's loading fee per order; under
   Standard, where Basic and Extended pay the same, only the difference in part price (fee table below).
-- **Stock risks:** any line under 5,000 in stock (the default of `pcbkit parts --low`), with the nearest substitute
+- **Stock risks:** any line under 5,000 in stock (`pcbkit parts --low 5000`), with the nearest substitute
   and what changes in the circuit if it is used.
 - **Assembly estimate:** the per-order fees for the PCBA type and sides the order will use (below). For a handful of
   boards they outweigh the parts, so the cost per set isn't the parts alone.

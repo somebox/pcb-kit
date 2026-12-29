@@ -5,8 +5,10 @@ check stock with `pcbkit jlc --lcsc C25744 ...` or bomi before an order. Add a p
 ordered and worked.
 
 The catalog of proven ICs, drivers and connectors is library/PARTS.md (written for people, with the notes);
-`pcbkit parts [TEXT]` lists its parts with the current stock from the JLC parts cache.
+`pcbkit parts [TEXT]` lists its parts with the current stock from the JLC parts cache, and `pcbkit parts --watch` the
+ones whose stock is watched, with the levels to alert at, as the daily stock watch reads them.
 """
+import json
 import os
 import re
 import sys
@@ -49,45 +51,83 @@ def capacitor(value, pkg=None):
 
 
 def catalog(path=CATALOG):
-    """Parts from the tables in library/PARTS.md: dicts with section, part, lcsc, package, use."""
-    rows, section = [], ""
-    with open(path) as f:
+    """Parts from the tables in library/PARTS.md: dicts with section, group (the heading right above the table), part,
+    lcsc, codes (every LCSC number in the cell), package, use, proven_by, and low and out: the stock levels to alert
+    at, None when the part isn't watched."""
+    rows, section, group = [], "", ""
+    with open(path, encoding="utf-8") as f:
         for line in f:
-            if line.startswith("## "):
-                section = line[3:].strip()
+            if line.startswith(("## ", "### ")):
+                group = line.lstrip("#").strip()
+                if line.startswith("## "):
+                    section = group
             cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("|") else []
-            if len(cells) >= 5 and re.fullmatch(r"C\d{3,9}", cells[1]):
-                rows.append(dict(section=section, part=cells[0], lcsc=cells[1], package=cells[2], use=cells[4]))
+            if len(cells) < 5 or not re.fullmatch(r"C\d{3,9}(, *C\d{3,9})*", cells[1]):
+                continue
+            codes = re.findall(r"C\d+", cells[1])
+            low, out = _levels(cells[3], cells[0])
+            rows.append(dict(section=section, group=group, part=cells[0], lcsc=codes[0], codes=codes, package=cells[2],
+                             use=cells[4], proven_by=cells[5] if len(cells) > 5 else "", low=low, out=out))
     return rows
 
 
+def _levels(cell, part):
+    """(low, out) from an "Alert below" cell, "1000 / 20"; (None, None) for a dash."""
+    if cell in ("–", "-", ""):
+        return None, None
+    m = re.fullmatch(r"(\d+) */ *(\d+)", cell)
+    if not m or int(m[1]) <= int(m[2]):
+        raise ValueError('%s: "Alert below" is "%s"; write it low / out, as 1000 / 20, or – for a part not watched'
+                         % (part, cell))
+    return int(m[1]), int(m[2])
+
+
+def watched(rows):
+    """The watched rows as the stock watch takes them: id (the first LCSC number), name, codes, group, use, out, low."""
+    return [dict(id=r["lcsc"], name=r["part"], codes=r["codes"], group=r["group"],
+                 use=r["use"] + ("; %s" % r["proven_by"] if r["proven_by"] else ""), out=r["out"], low=r["low"])
+            for r in rows if r["low"] is not None]
+
+
 def main(argv=None):
-    """pcbkit parts [TEXT] [--low N]: the catalog with current stock; TEXT filters by part or use."""
+    """pcbkit parts [TEXT] [--low N] [--watch]: the catalog with current stock; TEXT filters by part or use."""
     import argparse
     import sqlite3
     from .jlc import DB
     ap = argparse.ArgumentParser(prog="pcbkit parts", description=main.__doc__)
     ap.add_argument("text", nargs="?", help="filter on part number or use (case-insensitive)")
-    ap.add_argument("--low", type=int, default=5000, help="flag stock below this (default 5000)")
+    ap.add_argument("--low", type=int, help="flag stock below this (default: the part's own level in the catalog's "
+                                            "\"Alert below\" column, 5000 where it has none)")
+    ap.add_argument("--watch", action="store_true", help="print the watched parts and their levels as JSON, no stock")
     a = ap.parse_args(argv)
-    rows = [r for r in catalog() if not a.text or a.text.lower() in (r["part"] + " " + r["use"]).lower()]
+    try:
+        rows = [r for r in catalog() if not a.text or a.text.lower() in (r["part"] + " " + r["use"]).lower()]
+    except ValueError as e:
+        sys.exit("library/PARTS.md: %s" % e)
+    if a.watch:
+        print("[\n%s\n]" % ",\n".join(json.dumps(w, ensure_ascii=False) for w in watched(rows)))
+        return
     live = {}
     if os.path.exists(DB):
         db = sqlite3.connect(DB)
-        q = "select LCSC, Stock, Library_Type, Price from components where LCSC in (%s)" % ",".join("?" * len(rows))
-        live = {r[0]: r[1:] for r in db.execute(q, [r["lcsc"] for r in rows])} if rows else {}
+        codes = [c for r in rows for c in r["codes"]]
+        q = "select LCSC, Stock, Library_Type, Price from components where LCSC in (%s)" % ",".join("?" * len(codes))
+        live = {r[0]: r[1:] for r in db.execute(q, codes)} if rows else {}
         import time
         print("stock from %s (cache of %s)" % (DB, time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(DB)))))
     else:
         print("no parts cache at %s; showing the catalog only" % DB)
-    section = None
+    group = None
     for r in rows:
-        if r["section"] != section:
-            section = r["section"]
-            print("\n" + section)
-        stock, kind, price = live.get(r["lcsc"], (None, "", None))
-        flag = "  LOW" if stock is not None and stock < a.low else ("  not in cache" if live and stock is None else "")
-        print("  %-20s %-10s %-12s %8s %-9s %-7s %s%s" % (r["part"], r["lcsc"], r["package"],
+        if r["group"] != group:
+            group = r["group"]
+            print("\n" + group)
+        found = [live[c] for c in r["codes"] if c in live]
+        stock = sum(f[0] for f in found) if found else None
+        kind, price = found[0][1:] if found else ("", None)
+        low = a.low if a.low is not None else r["low"] or 5000
+        flag = "  LOW" if stock is not None and stock < low else ("  not in cache" if live and stock is None else "")
+        print("  %-22s %-10s %-12s %8s %-9s %-7s %s%s" % (r["part"], r["lcsc"], r["package"],
               "-" if stock is None else stock, kind, "" if price is None else "$%.3f" % price, r["use"], flag))
 
 

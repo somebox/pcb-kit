@@ -1,9 +1,9 @@
 # Parts that worked
 
-Status (2026-12-28): first collection on 2026-10-11, from the candle, rgb-spotlight, siebenuhr, the esphome dimmer
+Status (2026-12-29): first collection on 2026-10-11, from the candle, rgb-spotlight, siebenuhr, the esphome dimmer
 switch, the ESP32 HA protoboard, motion-sound and dodeca; the ESP32-S3 modules added on 2026-12-28. Stock figures come
-from konnect's JLC parts cache dated 2026-09-29, the modules' from the cache of 2026-11-03; `pcbkit parts` prints the
-current numbers from the cache. Check with bomi before an order.
+from konnect's JLC parts cache dated 2026-09-29, the modules' from JLC's part pages on 2026-12-29; `pcbkit parts`
+prints the current numbers from the cache. Check with bomi before an order.
 
 A part goes in the first section once it has been on a board that was built and worked. Parts that are in a design
 but not built yet go in the second section, with the project that will prove them. The stock resistors and
@@ -60,17 +60,19 @@ capacitors live in `pcbkit/parts.py`.
 
 | Part | LCSC | Package | Stock | Use |
 | --- | --- | --- | --- | --- |
-| ESP32-S3-MINI-1-N4R2 | C3013941 | LGA 15.4×20.5 | 916 | Wi-Fi and BLE module, 4 MB flash, 2 MB PSRAM |
-| ESP32-S3-WROOM-1-N16R2 | C2913205 | SMD 18×25.5 | 9k | Wi-Fi and BLE module, 16 MB flash, 2 MB quad PSRAM |
-| ESP32-S3-WROOM-1-N16R8 | C2913202 | SMD 18×25.5 | 33k | same module, 8 MB octal PSRAM |
+| ESP32-S3-MINI-1-N8 | C2913206 | LGA 15.4×20.5 | 13k | Wi-Fi and BLE module, 8 MB flash, no PSRAM |
+| ESP32-S3-MINI-1-N4R2 | C3013941 | LGA 15.4×20.5 | 7k | same module, 4 MB flash, 2 MB PSRAM |
+| ESP32-S3-WROOM-1-N16R2 | C2913205 | SMD 18×25.5 | 994 | Wi-Fi and BLE module, 16 MB flash, 2 MB quad PSRAM |
+| ESP32-S3-WROOM-1-N16R8 | C2913202 | SMD 18×25.5 | 26k | same module, 8 MB octal PSRAM |
 
-- **ESP32-S3-MINI-1** (ESP32 candle base, the N4R2): the smaller of the two, 15.4 × 20.5 × 2.4 mm. It is reflow only:
-  all its pads are underneath, and the outer ones stop 0.3 mm inside the module's edge, so an iron can't reach them.
-  On the N4R2, IO26 goes to the PSRAM and isn't free. The N8 (C2913206, 8 MB flash, no PSRAM) differs only in its
-  memory and has had far more stock, but it hasn't been on a built board here yet.
+- **ESP32-S3-MINI-1** (Orbitchron's driver and siebenuhr v3, the N8; ESP32 candle base, the N4R2): the smaller of the
+  two, 15.4 × 20.5 × 2.4 mm. It is reflow only: all its pads are underneath, and the outer ones stop 0.3 mm inside the
+  module's edge, so an iron can't reach them. The N8 and the N4R2 differ only in their memory. On the N4R2, IO26 goes
+  to the PSRAM and isn't free. On Orbitchron's first driver, the N8's flash, Wi-Fi and native USB checked out.
 - **ESP32-S3-WROOM-1** (pixel-prop, the N16R2; esp32-s3-ha-node, the N16R8): 18 × 25.5 × 3.1 mm. JLC reflowed both.
   Its 40 pads run to the edge with half-holes at 1.27 mm pitch, so an iron can reach them; hand-soldering one hasn't
-  been tried here. On the ha-node, flash, PSRAM, Wi-Fi and native USB all checked out on the first board.
+  been tried here. On the ha-node, flash, PSRAM, Wi-Fi and native USB all checked out on the first board. The N16R2
+  fell from 9k in stock to 994 between 2026-11-03 and 2026-12-29, with none left to order into the parts library.
 - **Pick the PSRAM before the pins.** The R2 parts use quad SPI and leave IO35–37 free. Octal PSRAM (R8, R16V) takes
   IO35–37, and on the R16V IO47/48 run at 1.8 V. The R8 and R16V are rated to 65 °C ambient, the R2 to 85 °C;
   turning on PSRAM ECC raises them to 85 °C and costs 1/16 of the PSRAM.

@@ -7,6 +7,17 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ## [Unreleased]
 
+### Added
+- **Hermes Agent can install the kit as a plugin.** `plugin.json` at the root is a manifest in the Agent Plugins format:
+  the ten skills load as `pcb-kit:<skill>`, with the files in `docs/` and `library/` that they link to. The README has
+  the command.
+
+### Changed
+- **`package.json` is ready for npm, for pi's package gallery**: a `files` list, so that the package has the skills and
+  the documents they link to and nothing else (296 kB, where it was 3.8 MB), a preview picture, and no `private`.
+  `tests/test_package.py` fails when a skill links to a file the package leaves out. It isn't published yet; pi
+  installs from GitHub as before.
+
 ## [0.8.0] - 2026-12-29
 
 A stock watch list in the parts catalog, EasyEDA polygon pads joined to their pour, and documentation and metadata

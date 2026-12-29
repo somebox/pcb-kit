@@ -2,12 +2,13 @@
   "name": "pcb-kit",
   "version": "0.8.0",
   "description": "Shared KiCad workflow skills for pi-agent (the pcbkit CLI is installed separately with uv)",
-  "private": true,
   "keywords": ["pi-package", "kicad", "pcb", "electronics", "eda", "agent-skills"],
   "license": "MIT",
   "homepage": "https://github.com/somebox/pcb-kit",
   "repository": { "type": "git", "url": "git+https://github.com/somebox/pcb-kit.git" },
+  "files": ["skills/", "docs/CONVENTIONS.md", "docs/ROUTER.md", "docs/images/via-options-tps55288.webp", "library/PARTS.md"],
   "pi": {
+    "image": "https://raw.githubusercontent.com/somebox/pcb-kit/main/docs/images/boards.webp",
     "skills": ["skills/pcb-kit", "skills/visual-review", "skills/power-sim", "skills/bom-cost", "skills/enclosure-fit", "skills/placement-study", "skills/routing", "skills/failure-review", "skills/fab-order", "skills/project-overview"]
   }
 }

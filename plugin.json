@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pcb-kit",
+  "description": "Skills for checking, placing, simulating, costing and ordering KiCad 10 boards with the pcbkit CLI",
+  "author": { "name": "Jeremy Seitz" },
+  "homepage": "https://github.com/somebox/pcb-kit",
+  "repository": "https://github.com/somebox/pcb-kit",
+  "license": "MIT",
+  "keywords": ["kicad", "pcb", "pcb-design", "electronics", "eda", "jlcpcb", "lcsc", "ngspice", "agent-skills"]
+}

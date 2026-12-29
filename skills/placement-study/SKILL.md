@@ -1,6 +1,8 @@
 ---
 name: placement-study
-description: "Compare and search component placements by their ratsnest score before routing (`pcbkit place-score`), and route only the winner. Use when a full route is slow (minutes to an hour), when deciding where a block of parts should sit, which side or angle a connector takes, or which register output or GPIO drives which net, and when reviewing a placement before routing."
+description: "Compare and search component placements on a KiCad board by their ratsnest score before routing (`pcbkit place-score`), and route only the winner. Use when a full route is slow (minutes to an hour), when deciding where a block of parts should sit, which side or angle a connector takes, or which register output or GPIO drives which net, and when reviewing a placement before routing."
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI.
 ---
 
 # Placement study

@@ -103,7 +103,9 @@ A ratsnest score takes milliseconds where a full route takes most of an hour. `p
 crossings, length and blocked via fields, and searches placements with them. `pcbkit reroute` then lays a board's
 signals again: it moves small parts where that helps, routes every net together, and reports the old routing and
 the new one on the same measures. On six boards it took vias from 633 to 480 and 90-degree corners from 248 to 49.
-It is experimental: none of these routes has been built yet. [docs/ROUTER.md](docs/ROUTER.md) has the method.
+It is experimental: none of those six routes has been built. The first board ordered with its routing,
+esp32-s3-audio-node v0.1, arrived on 2026-12-03 and hasn't been tested yet. [docs/ROUTER.md](docs/ROUTER.md) has the
+method.
 
 <img src="docs/images/ratsnest-before-after.webp" width="880" alt="The ratsnest round a microcontroller before and after its small parts were moved: coloured lines per net, with fewer long crossings in the second panel">
 
@@ -158,11 +160,15 @@ runs ERC, DRC and parity on the result.
 The skills have the agent run tools on your machine, so they do their work in Claude Code or pi on a Mac that has:
 
 - KiCad 10 in `/Applications/KiCad/KiCad.app`, or wherever `PCBKIT_KICAD_APP` points. `pcbkit` uses the app
-  bundle's `kicad-cli` (through a background copy that shows no dock icon) and Python, so it runs on macOS only.
+  bundle's Python and its `kicad-cli`, through a background copy that shows no dock icon.
 - The `pcbkit` CLI, installed with uv from a clone of this repository; see [Install](#install).
 - For some of the work: [konnect](https://github.com/mixelpixx/Konnect) (schematic sheets, the JLCPCB parts cache),
   [bomi](https://github.com/somebox/bomi) 1.1.0 or later (BOM, stock, prices, datasheets), ngspice (power
   simulation), and librsvg, poppler and ImageMagick (pictures and prints).
+
+On Linux, `pcbkit` takes `kicad-cli` from PATH and `pcbnew` from `/usr/bin/python3`, as in KiCad's Docker images.
+There `drc`, `erc`, `check` and `import-easyeda` gave the same results as on macOS (KiCad 10.0.6, 2026-10-30); `fab`,
+`release` and the renders haven't been tried.
 
 In claude.ai chat and Cowork the skills load, but those sessions have none of these tools, so there the skills can
 only describe the steps.
@@ -172,14 +178,16 @@ only describe the steps.
 - **Claude Code:** the repo is its own plugin marketplace. Add it one of three ways, then
   `claude plugin install pcb-kit@pcb-kit`; the skills are `/pcb-kit:failure-review` and so on. Marketplace names are
   unique, so a machine has one of the three, not two.
-  - `claude plugin marketplace add somebox/pcb-kit#v0.7.0` installs that release and stays on it. To move to a later
+  - `claude plugin marketplace add somebox/pcb-kit#v0.8.0` installs that release and stays on it. To move to a later
     one, `claude plugin marketplace remove pcb-kit`, then add and install again with the new tag.
   - `claude plugin marketplace add somebox/pcb-kit` follows `main`. A fresh install takes `main` as it is, which can
     include commits not released yet under the current version number. Claude Code keeps one copy per version, so
     `claude plugin update` changes it only when `plugin.json`'s version does, which is at each release's bump.
   - `claude plugin marketplace add /path-to/pcb-kit`, for working on the skills: the checkout loads in place, and edits
     apply after `/reload-plugins`.
-- **pi:** `pi install /path-to/pcb-kit` (the `package.json` here declares the skills), or `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
+- **pi:** `pi install git:github.com/somebox/pcb-kit@v0.8.0` installs that release (the `package.json` here declares the
+  skills). For working on them, `pi install /path-to/pcb-kit`, or one alone with
+  `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
 - **KiCad:** nothing to install; the commands drive `kicad-cli` and KiCad's Python, and konnect (the KiCad MCP server) is
   used from both agents and `pcbkit.schematic`.
 
@@ -195,7 +203,7 @@ only describe the steps.
 | [placement-study](skills/placement-study/SKILL.md) | scoring placements by their ratsnest, the study file, searching, and routing only the winner |
 | [routing](skills/routing/SKILL.md) | laying a board's signals again with `pcbkit reroute`: settings, reading the result, what to check before adopting it |
 | [failure-review](skills/failure-review/SKILL.md) | before an order: datasheets and reference designs, failure modes and how to diagnose them, test points, a briefing before any change |
-| [fab-order](skills/fab-order/SKILL.md) | the order itself, in the user's browser: what JLC assembles, the PCB and assembly forms, the BOM page's traps, checking every line of the placement checklist in the placement viewer against the release's placement checklist, the LCSC cart for hand assembly; never paying |
+| [fab-order](skills/fab-order/SKILL.md) | the order itself, in the user's browser: what JLC assembles, the PCB and assembly forms, the BOM page's traps, checking JLC's placement viewer against every line of the release's placement checklist, the LCSC cart for hand assembly; never paying |
 | [project-overview](skills/project-overview/SKILL.md) | the project on one page for the user, `docs/overview.html`: what goes into a round, a new round or a note, the six status marks, keeping it brief |
 
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md) is the project layout and writing style they all assume: dated status
@@ -237,19 +245,21 @@ under KiCad's bundled Python (3.9 on macOS), so the package code stays 3.9-compa
 `kicad-cli` runs from a `KiCadCLI.app` under `~/.local/share/pcbkit/kicad-cli/` (`PCBKIT_TOOLS`): a copy of
 `kicad-cli` signed ad hoc, with KiCad's Info.plist marked as a background app and links to KiCad's frameworks and
 data. There is one for each KiCad and version, made on first use and never changed, so runs in parallel or with
-another KiCad don't disturb each other; one whose KiCad has changed since is removed. Run from inside KiCad.app, every DRC, render or export would put KiCad's
-icon in the dock for a moment; the copy's output is the same. `PCBKIT_KICAD_DOCK=1` runs KiCad's own `kicad-cli`.
-A project script that runs `kicad-cli` can take it from `pcbkit.kicad.KICAD_CLI`, or `pcbkit info` prints it.
+another KiCad don't disturb each other; one whose KiCad has changed since is removed. Run from inside KiCad.app, every
+DRC, render or export would put KiCad's icon in the dock for a moment; the copy's output is the same.
+`PCBKIT_KICAD_DOCK=1` runs KiCad's own `kicad-cli`. A project script that runs `kicad-cli` can take it from
+`pcbkit.kicad.KICAD_CLI`, or `pcbkit info` prints it.
 
 ## What it runs and sends
 
 The plugin is skills only: no hooks, MCP servers or scripts run when it is installed or loaded. The skills tell the
 agent which commands to run, under Claude Code's usual permission prompts:
 
-- `pcbkit` and `kicad-cli` read and write the project's files on your machine. `pcbkit` makes no network requests
-  apart from `setup-kikit`, which installs KiKit with pip from GitHub at a pinned commit, and `setup-router`, which
-  installs the router's Python and packages with uv. `pcbkit new` makes a local
-  git repository with a first commit and pushes nothing.
+- `pcbkit` and `kicad-cli` read and write the project's files on your machine. Three `pcbkit` commands use the
+  network: `setup-kikit` installs KiKit with pip from GitHub at a pinned commit, `setup-router` installs the router's
+  Python and packages with uv, and `import-easyeda` downloads the board's 3-D models from modules.easyeda.com by the
+  ids in the export (`--no-fetch` leaves them out). `pcbkit new` makes a local git repository with a first commit and
+  pushes nothing.
 - konnect runs as an MCP server for schematic work. Its `download_jlcpcb_database` tool downloads the JLCPCB parts
   database (from bouni/kicad-jlcpcb-tools) into `~/.konnect/`, and `pcbkit jlc` and `pcbkit parts` read that copy
   offline.
@@ -261,6 +271,8 @@ agent which commands to run, under Claude Code's usual permission prompts:
   own.
 
 ## Commands
+
+`pcbkit COMMAND --help` lists every option; the table has the ones used most.
 
 | Command | What it does |
 | --- | --- |
@@ -288,7 +300,8 @@ agent which commands to run, under Claude Code's usual permission prompts:
 | `pcbkit overview [new \| note TEXT --on ID] [--check] [--single [OUT]] [--render]` | the project on one page, `docs/overview.html`, from `docs/overview/r1.toml`, `r2.toml`, ...: status, a viewer that turns each board and switches its layers, topics, decisions with options, cost and orders, every round kept. `new` starts the next round from the last, `note` adds a dated note to one, `--check` names what is wrong and what is left to build (exit 1 on either), `--single` writes a copy with its pictures inside |
 | `pcbkit new DIR --board NAME [--title ..] [--description ..]` | scaffold a project: README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG, pcbkit.toml and .gitignore from the templates, `boards/NAME/` empty KiCad project with lib tables, `lib/`, `scripts/` (previews, fab, builder glue), bomi, first git commit |
 | `pcbkit outline BOARD enclosure.json [--fit-check PDF] [--parts] [--take-over]` | board outline (rounded, notched or cut around bosses), NPTH mounting holes with standoff courtyards (and a screw-head keep-out with `"head"`), keep-out rule areas over bosses, reference geometry and notes, from a JSON measured off the enclosure. Rerunnable: what it draws is in a KiCad group, `pcbkit:outline`, and a rerun replaces that group and nothing else. A board with an outline but no such group stops the run and lists what is in the way; `--take-over` removes it once, as pcbkit 0.5 did on every run. `--fit-check` adds the 1:1 print, `--parts` the placed parts on it |
-| `pcbkit import-easyeda SCH.json PCB.json boards/<b> --name <b> --lib lib --lib-name <project> [--pin REF:NAME=NUM] [--no-fetch]` | EasyEDA Std exports to a linked KiCad project: converted schematic (every sheet; net ports and labels as global labels), symbols and footprints merged into `lib/` (boards can share it), PCB nets renamed, importer fixes (paste margins, User.4 keep-outs, outline gaps, loose pads board-only, bodies drawn on fab from EasyEDA's component shapes, courtyards that miss pads or the body redrawn, on the board and in the library; `--keep-courtyards` only lists them), 3-D models fetched from EasyEDA as VRML into `lib/3dmodels/` and placed by EasyEDA's outline (`--no-fetch`: only those already there), ERC/DRC/parity run |
+| `pcbkit import-easyeda SCH.json PCB.json boards/<b> --name <b> --lib lib --lib-name <project> [--pin REF:NAME=NUM] [--no-fetch]` | EasyEDA Std exports to a linked KiCad project: converted schematic (every sheet; net ports and labels as global labels), symbols and footprints merged into `lib/` (boards can share it), PCB nets renamed, importer fixes (paste margins, User.4 keep-outs, outline gaps, polygon pads joined to the pour of their net, loose pads board-only, bodies drawn on fab from EasyEDA's component shapes, courtyards that miss pads or the body redrawn, on the board and in the library; `--keep-courtyards` only lists them), 3-D models fetched from EasyEDA as VRML into `lib/3dmodels/` and placed by EasyEDA's outline (`--no-fetch`: only those already there), ERC/DRC/parity run |
+| `pcbkit info`, `link [--remove]`, `setup-kikit`, `setup-router` | the machine's side, see [Install](#install): where KiCad and the tools are, `import pcbkit` for project scripts, KiKit for `panel`, the router's Python for `reroute` |
 
 Library use from a project script:
 
@@ -313,7 +326,7 @@ from pcbkit.spice import run                 # ngspice deck -> measurements, wrd
 ## Repository layout
 
 ```
-pcbkit/            the package (checks/, release/, config.py, production.py, overview.py, tomlw.py, schematic.py, konnect.py, parts.py, silk.py, route.py, placement.py, netview.py, spice.py, import_easyeda.py, mech.py, new_project.py)
+pcbkit/            the package: cli.py (the commands), checks/, release/, and a module for each other job
 pcbkit/reroute/    `pcbkit reroute`: the flow and the KiCad side of the negotiated router
 pcbkit_router/     the router itself, under its own Python (numba, numpy, scipy, pillow)
 bench/             corpus.json (the boards a router change is judged on, each at a pinned commit), baseline.json (their results)
@@ -321,19 +334,19 @@ pcbkit/data/       jlc/corrections.csv (rotations, dated where JLC's preview sho
 skills/            SKILL.md folders, one per workflow (Claude Code plugin manifest in .claude-plugin/, pi manifest in package.json)
 templates/project  README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG skeletons, pcbkit.toml and .gitignore for a new hardware repo
 library/           PARTS.md (parts that worked, with notes); shared symbols, footprints and blocks as they are harvested
-docs/              CONVENTIONS.md (how a project is laid out and documented), HARVEST.md (where each piece came from), ROUTER.md (the router's method), images/
+docs/              CONVENTIONS.md (how a project is laid out and documented), HARVEST.md (where each piece came from), ROUTER.md (the router's method), CI-PLAN.md (a proposal for automated checks), images/
+tests/             each file runs alone, `python3 tests/test_*.py`; the ones that draw boards re-run themselves under KiCad's Python
 scripts/release.py version bump, check and tag; CHANGELOG.md lists each release, AGENTS.md says how to cut one
 ```
 
 ## Status
 
-Harvested on 2026-10-10 from the rp2354-messages-sign, siebenuhr controller-v2, rgb-spotlight and dodeca-v2-hardware
-repos; see [docs/HARVEST.md](docs/HARVEST.md) for where each piece came from and what is still in the projects.
-siebenuhr, the message sign and the spotlight use the kit; dodeca still runs its own tools until v1.3 is ordered.
-Since then: EasyEDA import, enclosure outlines and fit-check prints (2026-10-10/11), `pcbkit spice` (2026-10-11,
-from the dodeca v1.3 simulations), the proven-parts catalog (2026-10-11), the router (2026-10-12), placement
-scoring with the router's pad and hole fixes (2026-10-14, from Orbitchron), the router's time limits
-(2026-10-17, for esp32-s3-ha-node), the failure-review skill (2026-10-18, from the dodeca and siebenuhr reviews), and the
-negotiated router (2026-11-01, from siebenuhr's routing research), schematic sheets drawn in blocks and
-`sch-lint` (2026-11-16, from siebenuhr's sheets), and the overview page (2026-11-17, from Orbitchron and the
-message sign).
+Status (2026-12-29): in use on its author's boards. Boards of nine projects, released and ordered with it in November
+2026, were delivered on 2026-12-03; some are in bring-up, the others not tested yet. Before 1.0 a minor version may
+change a command, a flag or a skill's instructions; [CHANGELOG.md](CHANGELOG.md) says what each one did.
+
+The kit began on 2026-10-10 as the shared tools of four board projects: the message sign, siebenuhr's controller, the
+spotlight and DodecaRGB. [docs/HARVEST.md](docs/HARVEST.md) says where each piece came from, which projects have moved
+to the kit, and what is still in them. Still experimental: the negotiated router. Not done yet: automated checks of the
+kit and its projects ([docs/CI-PLAN.md](docs/CI-PLAN.md) is a proposal; today CI checks only the version numbers, and
+the tests are run by hand).

@@ -1,14 +1,18 @@
 # CI and automated checks for pcb-kit and its projects
 
-Status 2026-10-30: a proposal. No workflow exists yet; `kicad.py` has Linux paths and the KiCad 10.0.6 container
-has been tried locally on rgb-spotlight (see "Tried locally"). From a review of takzen/pcb-inspector,
-azonenberg/pcb-checklist and aklofas/kicad-happy's GitHub Action, a sweep of the homelib library, a web survey of
-KiCad CI tooling, and a look at the six corpus projects.
+Status 2026-12-29: still a proposal; none of its workflows exists. What has changed since it was written on
+2026-10-30: pcb-kit has tests, run by hand ("Where things stand"), and two of the checks under "New checks to write"
+came with `pcbkit standard`. `kicad.py` has Linux paths, and the KiCad 10.0.6 container has been tried locally on
+rgb-spotlight ("Tried locally"). Versions, prices and tools below are as of 2026-10-30. From a review of
+takzen/pcb-inspector, azonenberg/pcb-checklist and aklofas/kicad-happy's GitHub Action, a sweep of the homelib
+library, a web survey of KiCad CI tooling, and a look at the six corpus projects.
 
 ## Where things stand
 
-- **pcb-kit** has one workflow, `release.yml`, which checks that the four version strings agree. There are no tests.
-  Changes are checked by hand on the corpus boards, old pcbkit against new (as in the review of PR 4).
+- **pcb-kit** has one workflow, `release.yml`, which checks on a pull request that the four version strings agree and
+  publishes a release from its tag; GitHub's CodeQL scan runs beside it. `tests/` has 15 files (2026-12-29), run by hand:
+  eight need no KiCad (`test_overview.py` reads TOML, so it needs Python 3.11 or tomli), seven draw boards in pcbnew.
+  Changes are also checked by hand on the corpus boards, old pcbkit against new (as in the review of PR 4).
 - **The projects** have no CI. Each has its own check scripts (`netcheck.py`, `check_netlist.py`,
   `check_driver.py`) run by hand, and docs/CONVENTIONS.md's "Checks before an order" is a seven-step manual list.
 - **pcbkit ran on macOS only.** `pcbkit/kicad.py` took `kicad-cli` and the Python with `pcbnew` from inside
@@ -16,7 +20,7 @@ KiCad CI tooling, and a look at the six corpus projects.
   in `kicad.py`: `kicad-cli` from PATH, and `/usr/bin/python3`, the only one that can import the image's `pcbnew`.
   `ensure_pcbnew()` already re-runs a command under that interpreter.
 - **Every corpus board is a KiCad 10 file** (`version 20260206`, 11 boards across six projects). KiCad 9 cannot open
-  them, so CI needs KiCad 10. This Mac has 10.0.6.
+  them, so CI needs KiCad 10. This Mac has 10.0.9 (10.0.6 when the container was tried).
 - **The corpus is mostly private.** rgb-spotlight and pcb-kit are public; the sign, dodeca, Orbitchron and siebenuhr
   repos are private and esp32-s3-ha-node has no remote. pcb-kit's own CI can only use public boards or fixtures
   committed to it, so the corpus regression stays a local step.
@@ -222,13 +226,14 @@ With KiCad 10:
    makes (floating copper, a stub, a loop, a pour reaching one pad, a power pad fed only through thin track) and per
    `pcbkit cleanup` case (duplicate, zero-length, covered and dangling segments), each with the findings expected,
    and a clean board that must report nothing. The test reads the output and asserts the findings, not just the exit
-   code.
+   code. (`tests/test_route_check.py` has the first five cases, on boards drawn in the test: stubs and floating copper
+   round vias and arcs. Loops, pours, power pads and `cleanup` have none.)
 6. **`pcbkit fab` on a fixture:** the BOM and CPL list the same designators, rotations come from the corrections
    table, the Gerber zip holds the expected layers, and `fab_fingerprint` is the same on two runs. Release decides a
    board changed by that fingerprint, so a run-to-run difference would bump versions for nothing.
 7. **DRC, ERC and `pcbkit check` on rgb-spotlight's two boards**, the public corpus, with the counts pinned.
 
-These run in `kicad/kicad:10.0.6-full`, the Mac's patch release, moved up together with it.
+These run in the `kicad/kicad` image of the Mac's patch release, moved up together with it.
 
 Local, before each tag:
 
@@ -305,11 +310,11 @@ parts, with waivers in `pcbkit.toml`), reading the board, the schematic and `pcb
 
 ## Suggested order
 
-1. pcb-kit, files-only job: imports under 3.9, compile, release check, skill lint, `--help` smoke. Fix `silk.py`
-   (the stale report in `drc` and `erc` is fixed).
-2. A KiCad 10 job running DRC, ERC and `check` on rgb-spotlight's boards (the `kicad.py` Linux paths are in; the
-   container works locally), with `check` given an exit status.
-3. Fixture boards for `check` and `cleanup`, and the `fab` consistency and determinism test.
+1. pcb-kit, files-only job: imports under 3.9, compile, release check, skill lint, and the eight test files that need
+   no KiCad (`test_cli.py` is the `--help` smoke test). Fix `silk.py` (the stale report in `drc` and `erc` is fixed).
+2. A KiCad 10 job running the other seven test files, and DRC, ERC and `check` on rgb-spotlight's boards (the
+   `kicad.py` Linux paths are in; the container works locally), with `check` given an exit status.
+3. The rest of the fixture boards for `check` and `cleanup`, and the `fab` consistency and determinism test.
 4. The corpus regression script, added to the release steps.
 5. The reusable project workflow, tried on rgb-spotlight; kicad-happy beside it as advisory.
 6. The new checks, starting with exposed pads on a net (test pads on power rails are in `pcbkit standard`).
@@ -351,7 +356,7 @@ the image tags and sizes, were checked again directly):
   release notes for [10.0.4](https://www.kicad.org/blog/2026/06/KiCad-10.0.4-Release/),
   [10.0.5](https://www.kicad.org/blog/2026/07/KiCad-10.0.5-Release/),
   [10.0.7](https://www.kicad.org/blog/2026/10/KiCad-10.0.7-Release/); the report-file gotcha in
-  [rjwalters/kicad-tools#6724](https://github.com/rjwalters/kicad-tools/issues/6724).
+  [2AMLogic/kicad-tools#6724](https://github.com/2AMLogic/kicad-tools/issues/6724).
 - SWIG removal and the IPC API: [pcbnew bindings](https://dev-docs.kicad.org/en/apis-and-binding/pcbnew/),
   [IPC API for add-on developers](https://dev-docs.kicad.org/en/apis-and-binding/ipc-api/for-addon-developers/).
 - Diffs: [sksat/kicadiff](https://github.com/sksat/kicadiff),

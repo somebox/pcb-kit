@@ -6,7 +6,9 @@
     {
       "name": "pcb-kit",
       "source": "./",
-      "description": "Skills for checking, reviewing, simulating, placing and releasing KiCad boards with the pcbkit CLI"
+      "description": "Skills for checking, reviewing, simulating, placing and releasing KiCad boards with the pcbkit CLI",
+      "category": "design",
+      "tags": ["kicad", "pcb", "electronics", "jlcpcb"]
     }
   ]
 }

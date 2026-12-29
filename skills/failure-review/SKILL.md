@@ -1,6 +1,8 @@
 ---
 name: failure-review
-description: "Review a board for what could fail once it is built, before it is ordered, and write a briefing with evidence before anything is changed. Use when the user asks to validate or review a design, asks what might go wrong or whether a board is ready to order, when a board has changed since its review, when planning bring-up or test points, and when a built board has failed and needs a cause."
+description: "Review a KiCad board for what could fail once it is built, before it is ordered, and write a briefing with evidence before anything is changed. Use when the user asks to validate or review a design, asks what might go wrong or whether a board is ready to order, when a board has changed since its review, when planning bring-up or test points, and when a built board has failed and needs a cause."
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI. bomi for datasheets.
 ---
 
 # Failure review

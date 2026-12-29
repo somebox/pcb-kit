@@ -1,6 +1,8 @@
 ---
 name: bom-cost
-description: Keep a board's BOM, stock and cost honest with bomi and the JLC parts cache. Use when choosing parts, checking stock before an order, finding what drives the cost, or writing BOM.md for a project.
+description: Keep a KiCad board's BOM, stock and cost honest with bomi and the JLC parts cache. Use when choosing parts, checking stock before an order, finding what drives the cost, or writing BOM.md for a project.
+license: MIT
+compatibility: bomi 1.1.0 or later, the pcbkit CLI, and konnect's JLCPCB parts cache.
 ---
 
 # BOM, stock and cost

@@ -1,6 +1,8 @@
 ---
 name: fab-order
-description: Put a board order into the user's JLCPCB cart, and the parts for hand assembly into an LCSC cart, in the user's browser, and leave both unpaid. Use when the user asks to order, quote or configure boards or assembly at JLC, to compare assembly options (sides, Standard or Economic, what to solder by hand), or to buy parts for hand assembly at LCSC.
+description: Put a KiCad board's order into the user's JLCPCB cart, and the parts for hand assembly into an LCSC cart, in the user's browser, and leave both unpaid. Use when the user asks to order, quote or configure boards or assembly at JLC, to compare assembly options (sides, Standard or Economic, what to solder by hand), or to buy parts for hand assembly at LCSC.
+license: MIT
+compatibility: KiCad 10, the pcbkit CLI, and a browser the agent can use, signed in to JLCPCB and LCSC by the user.
 ---
 
 # Ordering boards at JLC

@@ -3,8 +3,9 @@
   python3 tests/test_import_easyeda.py     # re-runs itself under KiCad's Python when pcbnew is not importable
 
 The text cases (symbol library merge, keep-outs, sheet names, Footprint fields, 3-D models) run under any Python;
-the board cases (pad checks, loose pads, outline gaps, a model on a turned and flipped footprint) draw small boards in
-pcbnew. Nothing goes to the network: the 3-D model cases fetch a small OBJ mesh from a function in this file.
+the board cases (pad checks, loose pads, outline gaps, polygon pads in a pour, a model on a turned and flipped
+footprint) draw small boards in pcbnew; the polygon pads' is refilled by kicad-cli. Nothing goes to the network: the
+3-D model cases fetch a small OBJ mesh from a function in this file.
 """
 import gzip
 import json
@@ -839,9 +840,12 @@ class Boards(unittest.TestCase):
         for flip in (False, True):
             self.assertTrue(variant(angle=33, flip=flip), flip)
             self.assertFalse(variant(lambda pcbnew, p: outline(p["4"], *notch_right), angle=33, flip=flip), flip)
+        # a wider anchor inside the copper is the same pad (join_polygon_pads gives one to some placements)
+        self.assertTrue(variant(lambda pcbnew, p: p["4"].SetSize(mm(0.2, 0.2))))
         self.assertTrue(variant(lambda pcbnew, p: outline(p["4"], *notch_top[2:], *notch_top[:2])))  # another start
         outline(poly, *ell)
         sig = ie.footprint_signature(pcbnew, fp)
+        self.assertFalse(variant(lambda pcbnew, p: p["4"].SetSize(mm(0.2, 0.2))))  # in the ell's corner: more copper
         self.assertFalse(variant(lambda pcbnew, p: p["1"].SetOffset(pcbnew.F_Cu, mm(0.3, 0))))
         turn = lambda deg: (lambda pcbnew, p: p["3"].SetFPRelativeOrientation(pcbnew.EDA_ANGLE(deg, pcbnew.DEGREES_T)))
         self.assertTrue(variant(turn(180)))   # a rectangle turned half round is the same pad
@@ -949,6 +953,64 @@ class Boards(unittest.TestCase):
         ends = Counter((p.x, p.y) for s in self.board.GetDrawings() for p in (s.GetStart(), s.GetEnd())
                        if pcbnew.ToMM(p.x) < 15)
         self.assertTrue(all(c == 2 for c in ends.values()), ends)
+
+    def polygon_pad(self, ref, net, x, y, pts):
+        """A footprint with one pad as KiCad's importer makes EasyEDA's POLYGON pads: a 1 nm anchor, and the copper."""
+        pcbnew = self.pcbnew
+        p = next(iter(self.footprint(ref, [("2", "smd", net)]).Pads()))
+        p.SetShape(pcbnew.PAD_SHAPE_CUSTOM)
+        p.SetAnchorPadShape(pcbnew.F_Cu, pcbnew.PAD_SHAPE_CIRCLE)
+        p.SetSize(pcbnew.VECTOR2I(1, 1))
+        p.AddPrimitivePoly(pcbnew.F_Cu, pcbnew.VECTOR_VECTOR2I(
+            [pcbnew.VECTOR2I(pcbnew.FromMM(a), pcbnew.FromMM(b)) for a, b in pts]), 0, True)
+        p.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+        return p
+
+    def pour(self, net, x0, y0, x1, y1, connection):
+        pcbnew = self.pcbnew
+        z = pcbnew.ZONE(self.board)
+        z.SetLayer(pcbnew.F_Cu)
+        z.SetNet(self.net(net))
+        z.AddPolygon(pcbnew.VECTOR_VECTOR2I([pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+                                             for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]))
+        z.SetPadConnection(connection)
+        z.SetLocalClearance(pcbnew.FromMM(0.25))
+        z.SetThermalReliefGap(pcbnew.FromMM(0.25))
+        z.SetMinThickness(pcbnew.FromMM(0.15))
+        z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.2))
+        self.board.Add(z)
+
+    def test_polygon_pads_join_the_pour_of_their_net(self):
+        from pcbkit.checks import drc
+        pcbnew = self.pcbnew
+        jumper = [(-0.4, -0.45), (0.4, -0.45), (0.8, 0), (0.4, 0.45), (-0.4, 0.45)]
+        sliver = [(-0.6, -0.05), (0.6, -0.05), (0.6, 0.05), (-0.6, 0.05)]  # narrower than a spoke
+        self.pour("GND", -5, -5, 15, 15, pcbnew.ZONE_CONNECTION_THERMAL)
+        self.pour("HEAT", 20, -5, 30, 15, pcbnew.ZONE_CONNECTION_FULL)
+        self.footprint("TP1", [("1", "smd", "GND")])                       # an ordinary pad: spokes as ever
+        pads = {ref: self.polygon_pad(ref, *at) for ref, at in {
+            "JP1": ("GND", 5, 0, jumper), "JP2": ("SDA", 8, 0, jumper), "JP3": ("GND", 5, 5, sliver),
+            "JP4": ("GND", 40, 0, jumper), "JP5": ("HEAT", 25, 0, jumper)}.items()}
+        area = lambda p: p.GetEffectivePolygon(pcbnew.F_Cu).Area()
+        areas = {ref: area(p) for ref, p in pads.items()}
+
+        def unconnected():
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "b.kicad_pcb")
+                pcbnew.PCB_IO_MGR.Save(pcbnew.PCB_IO_MGR.KICAD_SEXP, path, self.board)
+                items = drc.run(path, refill=True)["unconnected_items"]
+            return sorted({ref for ref in pads for v in items if any(f"of {ref} " in i["description"] + " "
+                                                                     for i in v["items"])})
+        self.assertEqual(unconnected(), ["JP1", "JP3", "JP4"])             # what KiCad's importer leaves
+        self.assertEqual(ie.join_polygon_pads(pcbnew, self.board), (["JP1 pad 2 (GND)"], ["JP3 pad 2 (GND)"]))
+        self.assertEqual(unconnected(), ["JP4"])                           # not in the pour
+        self.assertEqual({ref: area(p) for ref, p in pads.items()}, areas)
+        self.assertEqual({ref: p.GetLocalZoneConnection() for ref, p in pads.items()},
+                         {ref: pcbnew.ZONE_CONNECTION_FULL if ref == "JP3" else pcbnew.ZONE_CONNECTION_INHERITED
+                          for ref in pads})
+        self.assertEqual({ref: p.GetSize(pcbnew.F_Cu).x for ref, p in pads.items()},
+                         {ref: pcbnew.FromMM(0.2) if ref == "JP1" else 1 for ref in pads})
+        self.assertEqual(ie.join_polygon_pads(pcbnew, self.board)[0], [])  # done already
 
 
 if __name__ == "__main__":

@@ -1,13 +1,16 @@
 ---
 name: routing
 description: "Re-route a KiCad board's signals with the negotiated router, `pcbkit reroute`. Use when a board with its power copper and ground drawn needs its signals routed or routed again, when an autorouted or hand-routed board has detours, tangles or too many vias, or when comparing two routings of a board. Not for laying power copper, and not for routing a net at a time from a script (pcbkit.route)."
+license: MIT
+compatibility: KiCad 10 and the pcbkit CLI with its router installed (pcbkit setup-router).
 ---
 
 # Routing a board
 
 `pcbkit reroute` takes a placed board and lays its signals again, whoever routed it first, and leaves the result
 beside the project's board for you to compare: it never writes the board. **It is experimental**: six boards routed
-and judged by DRC and by eye, none built yet, so say so when you present a result.
+and judged by DRC and by eye, and the first board made with its routing not tested yet (2026-12-29), so say so when you
+present a result.
 [docs/ROUTER.md](../../docs/ROUTER.md) has the method, every setting and the limits.
 
 ## Steps

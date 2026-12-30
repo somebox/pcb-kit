@@ -11,7 +11,7 @@ base, the spotlight's driver. Bottom: the spotlight's LED board, the message sig
 
 - **`pcbkit`**, a Python package and CLI: checks, release files, schematics from scripts, net views, placement
   scoring, two routers, simulation runs, the project's overview page.
-- **`skills/`**, ten agent skills in SKILL.md form, for Claude Code and pi.
+- **`skills/`**, ten agent skills in SKILL.md form, for Claude Code, pi and Hermes Agent.
 - **`templates/`** and **`library/`**: the project skeleton, the conventions and the parts that worked.
 
 The kit holds the engine. Each project keeps its own data (placement tables, net lists, design notes) and calls
@@ -188,6 +188,11 @@ only describe the steps.
 - **pi:** `pi install git:github.com/somebox/pcb-kit@v0.8.0` installs that release (the `package.json` here declares the
   skills). For working on them, `pi install /path-to/pcb-kit`, or one alone with
   `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
+- **Hermes Agent:** `hermes plugins install file:///path-to/pcb-kit --enable --yes-deps`, from the clone that `pcbkit`
+  runs from (see Install). The skills are `pcb-kit:failure-review` and so on, and `hermes plugins update pcb-kit`
+  brings the clone's later commits. `--yes-deps` answers Hermes's question about the Python dependencies in
+  `pyproject.toml`; there are none. `hermes skills install somebox/pcb-kit/skills/pcb-kit` takes one skill from GitHub
+  without a clone, but only its own folder: what it says to read in `docs/` and `library/` is then missing.
 - **KiCad:** nothing to install; the commands drive `kicad-cli` and KiCad's Python, and konnect (the KiCad MCP server) is
   used from both agents and `pcbkit.schematic`.
 
@@ -331,7 +336,7 @@ pcbkit/reroute/    `pcbkit reroute`: the flow and the KiCad side of the negotiat
 pcbkit_router/     the router itself, under its own Python (numba, numpy, scipy, pillow)
 bench/             corpus.json (the boards a router change is judged on, each at a pinned commit), baseline.json (their results)
 pcbkit/data/       jlc/corrections.csv (rotations, dated where JLC's preview showed them right), panel/ (KiKit presets, tabs plugin, post script), overview/page.html (the overview page's styles and script), templates/blank.kicad_pcb
-skills/            SKILL.md folders, one per workflow (Claude Code plugin manifest in .claude-plugin/, pi manifest in package.json)
+skills/            SKILL.md folders, one per workflow (Claude Code plugin manifest in .claude-plugin/, pi manifest in package.json, Agent Plugins manifest for Hermes in plugin.json)
 templates/project  README/DESIGN/LAYOUT/PRODUCTION/CHANGELOG skeletons, pcbkit.toml and .gitignore for a new hardware repo
 library/           PARTS.md (parts that worked, with notes); shared symbols, footprints and blocks as they are harvested
 docs/              CONVENTIONS.md (how a project is laid out and documented), HARVEST.md (where each piece came from), ROUTER.md (the router's method), CI-PLAN.md (a proposal for automated checks), images/

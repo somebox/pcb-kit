@@ -239,7 +239,7 @@ Local, before each tag:
 
 8. **Corpus regression:** a script that runs `drc`, `check`, `fab` and `place-score` on every corpus board with the
    last release and the working tree, and diffs the results. It is the old-against-new method already used by hand,
-   written down and added to the release steps in AGENTS.md. A self-hosted runner on this Mac could run it, but
+   written down and made one of the release steps. A self-hosted runner on this Mac could run it, but
    pcb-kit is public and a runner there would run code from pull requests, so it stays a manual step.
 
 Fingerprints from Linux `kicad-cli` may not match macOS ones byte for byte, so releases stay on the Mac; CI checks,

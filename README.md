@@ -188,11 +188,13 @@ only describe the steps.
 - **pi:** `pi install git:github.com/somebox/pcb-kit@v0.8.0` installs that release (the `package.json` here declares the
   skills). For working on them, `pi install /path-to/pcb-kit`, or one alone with
   `pi --skill /path-to/pcb-kit/skills/pcb-kit`.
-- **Hermes Agent:** `hermes plugins install file:///path-to/pcb-kit --enable --yes-deps`, from the clone that `pcbkit`
-  runs from (see Install). The skills are `pcb-kit:failure-review` and so on, and `hermes plugins update pcb-kit`
-  brings the clone's later commits. `--yes-deps` answers Hermes's question about the Python dependencies in
-  `pyproject.toml`; there are none. `hermes skills install somebox/pcb-kit/skills/pcb-kit` takes one skill from GitHub
-  without a clone, but only its own folder: what it says to read in `docs/` and `library/` is then missing.
+- **Hermes Agent:** `hermes plugins install somebox/pcb-kit --enable --yes-deps` installs `main` from GitHub. The skills
+  are `pcb-kit:failure-review` and so on, and `hermes plugins update pcb-kit` brings later commits. The kit has no
+  Python or Node dependencies: `--yes-deps` answers Hermes's question about the first, and at a terminal it also asks
+  about the second (press Enter to skip). `pcbkit` itself still comes from a clone (see Install), and
+  `hermes plugins install file:///path-to/pcb-kit --enable --yes-deps` takes the skills from that same clone.
+  `hermes skills install somebox/pcb-kit/skills/pcb-kit` takes one skill from GitHub, but only its own folder: what it
+  says to read in `docs/` and `library/` is then missing.
 - **KiCad:** nothing to install; the commands drive `kicad-cli` and KiCad's Python, and konnect (the KiCad MCP server) is
   used from both agents and `pcbkit.schematic`.
 

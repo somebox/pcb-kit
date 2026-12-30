@@ -9,8 +9,9 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ### Added
 - **Hermes Agent can install the kit as a plugin.** `plugin.json` at the root is a manifest in the Agent Plugins format:
-  the ten skills load as `pcb-kit:<skill>`, with the files in `docs/` and `library/` that they link to. The README has
-  the command.
+  the ten skills load as `pcb-kit:<skill>`, with the files in `docs/` and `library/` that they link to.
+  `hermes plugins install somebox/pcb-kit --enable --yes-deps` takes it from GitHub; the README also has the command for
+  a local clone.
 
 ### Changed
 - **`package.json` is ready for npm, for pi's package gallery**: a `files` list, so that the package has the skills and

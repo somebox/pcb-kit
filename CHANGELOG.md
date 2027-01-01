@@ -7,6 +7,10 @@ skill's instructions, and a patch version (0.x.y) is for fixes only. How to cut 
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
+Hermes Agent can install the kit as a plugin from GitHub, and the package is ready for npm.
+
 ### Added
 - **Hermes Agent can install the kit as a plugin.** `plugin.json` at the root is a manifest in the Agent Plugins format:
   the ten skills load as `pcb-kit:<skill>`, with the files in `docs/` and `library/` that they link to.
